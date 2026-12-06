@@ -1,0 +1,509 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+<title>Menggambar Grafik 3D dengan EMT</title>
+<style type="text/css">
+body { width : 700px; font-family: arial, sans-serif; font-size: 10pt; margin: 20px; margin-left: auto; margin-right: auto; }
+pre { font-family : "Courier New", monospace; background: #EEE; padding: 10px; margin-left: 15%; }
+pre.output { color: #000; background:none; margin-left: 5%; }
+pre.udf { color : #006; margin-left: 0; }
+pre.prompt { color : #700; margin-left: 0; }
+pre.comment { color : #040; background: none; margin-left: 7%; }
+p.comment { color : #040; margin-left: 5%; margin-right: 5%; }
+p.indentedcomment { color : #040; margin-left: 10%; }
+h1.title { font-family : arial, sans-serif; text-align : right; font-size : 24pt; padding-bottom: 5pt; }
+h1.comment, h1.comment a { font-family : arial, sans-serif; text-align : right; font-size : 16pt; color : #000; }
+h1.comment, h2.comment a { font-family : arial, sans-serif; text-align : right; font-size : 12pt; color : #000; }
+h1.title, h1.comment, h2.comment { border-bottom: 2px solid #e9b06e; }
+ul.comment { font-family : arial, sans-serif; font-size : 10pt; color : #040; margin-left: 10%; margin-right: 10%; padding-left:0; }
+img.euler { }
+p.image { text-align:center; margin-left:50px; }
+a:link { color:#448; font-weight:bolder; text-decoration:none; }
+a:visited { color:#446; font-weight:bolder; text-decoration:none; }
+</style>
+</head>
+
+<body>
+<h1 class="title">Menggambar Grafik 3D dengan EMT</h1>
+<h1 class="comment"><a name="Pengantar:_Fungsi_plot3d()">Pengantar: Fungsi plot3d()</a></h1>
+<p class="comment">Grafik fungsi dua variabel z = f(x, y) adalah permukaan di ruang tiga dimensi. EMT
+menggambarnya dengan fungsi plot3d(), yang menerima ekspresi dalam x dan y, nama fungsi,
+matriks nilai x-y-z, atau persamaan implisit. Seperti plot2d(), baris perintah diakhiri
+titik dua (:) agar gambar tampil di notebook.
+</p>
+<p class="comment">Parameter penting: a, b, c, d atau r (rentang x dan y, bawaan -1 sampai 1), n (jumlah titik
+grid), grid, scale dan fscale (skala), angle dan height (sudut pandang horizontal dan
+vertikal), distance dan zoom (jarak dan perbesaran), frame (bingkai), &gt;user (interaktif),
+&gt;hue (pewarnaan dengan cahaya), &gt;contour (garis kontur), &gt;cp (bidang kontur), &gt;implicit,
+&gt;anaglyph, &gt;wire, dan &gt;polar.
+</p>
+<h1 class="comment"><a name="1._Grafik_Fungsi_Dua_Variabel_dalam_Bentuk_Ekspresi_Langsung">1. Grafik Fungsi Dua Variabel dalam Bentuk Ekspresi Langsung</a></h1>
+<p class="comment">Ekspresi dalam x dan y yang ditulis sebagai string dapat langsung digambar. Tanpa rentang,
+EMT memakai x, y ? [-1, 1]. Rentang diberikan dengan a, b untuk x dan c, d untuk y, atau
+dengan r untuk daerah simetris. Perintah aspect(1.5) mengatur rasio tampilan gambar.
+</p>
+<pre class="prompt">&gt;aspect(1.5); plot3d("x^2+sin(y)",-5,5,0,6*pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-001.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2+x*sin(y)",-5,5,0,6*pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-002.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^2"):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-003.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("exp(-x^2+y^2)",&gt;user,title="Turn with the vector keys (press return to finish)"):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-004.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 1. Permukaan dari ekspresi langsung. Panel pertama adalah x² + sin y: parabola ke
+arah x yang bergelombang sinus ke arah y (periode 2p, sehingga tampak tiga gelombang pada
+[0, 6p]). Panel kedua, x² + y², adalah paraboloid dengan titik terendah (0,0,0). Panel
+ketiga e^(-x²+y²) berbentuk punggung yang melengkung naik ke arah y. Dengan &gt;user, permukaan
+dapat diputar memakai tombol panah.
+</p>
+<h1 class="comment"><a name="2._Rumus_Disimpan_dalam_Variabel_Ekspresi">2. Rumus Disimpan dalam Variabel Ekspresi</a></h1>
+<p class="comment">Rumus dapat disimpan dalam variabel string (expr := "...") atau variabel simbolik (expr &amp;=
+...) lalu dipakai pada plot3d(). Ekspresi dapat memuat parameter global yang nilainya
+diberikan sebelum menggambar.
+</p>
+<pre class="prompt">&gt;expr := "x^2+y^2"; plot3d(expr):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-005.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;c=2; plot3d("c*x^2+y^2",r=2):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-006.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 2. Permukaan dari ekspresi tersimpan, fungsi numerik, dan fungsi simbolik (butir
+2–4). Panel pertama menampilkan ekspresi tersimpan x² + y². Parameter c pada contoh kedua
+menentukan kecuraman ke arah x. (Gambar ini juga memperlihatkan butir 3 dan 4 di bawah.)
+</p>
+<h1 class="comment"><a name="3._Fungsi_Didefinisikan_sebagai_Fungsi_Numerik">3. Fungsi Didefinisikan sebagai Fungsi Numerik</a></h1>
+<p class="comment">Fungsi numerik didefinisikan dengan function f(x,y) := ... dan dipanggil dengan namanya
+dalam tanda kutip. Fungsi dalam koordinat kutub dapat digambar dengan &gt;polar, yang
+menafsirkan x sebagai jari-jari dan y sebagai sudut.
+</p>
+<pre class="prompt">&gt;function f(x,y) := x^2-y^2; plot3d("f",r=2):
+&gt;function f(r) := exp(-r/2)*cos(r);
+&gt;plot3d("f(x^2+y^2)",&gt;polar,scale=[1,1,0.4],r=pi,frame=3,zoom=4):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-007.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 3. Sudut pandang, fungsi polar, dan gelombang radial. Panel kiri menunjukkan x4 + y²
+dengan angle=-20° dan height=20°, yaitu permukaan yang dilihat dari sudut berbeda. Panel
+tengah adalah 1/(x²+y²+1) dalam koordinat kutub, yaitu bukit simetris putar. Panel kanan
+adalah f(x²+y²) dengan f(r) = e^(-r/2) cos r, yaitu gelombang yang meredam ke luar dari
+pusat. Fungsi numerik x² - y² (pelana) tampak pada panel kedua Gambar 2.
+</p>
+<h1 class="comment"><a name="4._Fungsi_Didefinisikan_sebagai_Fungsi_Simbolik">4. Fungsi Didefinisikan sebagai Fungsi Simbolik</a></h1>
+<p class="comment">Fungsi simbolik didefinisikan dengan function g(x,y) &amp;= ... sehingga dapat diturunkan oleh
+Maxima dan dipanggil di plot3d() dengan tanda &amp;.
+</p>
+<pre class="prompt">&gt;function g(x,y) &amp;= sin(x)*cos(y); &amp;g(x,y)
+</pre>
+<pre class="output">
+                            sin(x) cos(y)
+
+</pre>
+<pre class="prompt">&gt;plot3d(&amp;g(x,y),r=3):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-008.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d(&amp;diff(g(x,y),x),r=3):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-009.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Permukaan sin x · cos y berupa papan telur dengan puncak dan lembah bergantian (panel ketiga
+Gambar 2). Turunan parsial ?g/?x = cos x · cos y dapat digambar langsung memakai &amp;diff.
+</p>
+<h1 class="comment"><a name="5._Data_x,_y,_z_di_Ruang_3D">5. Data x, y, z di Ruang 3D</a></h1>
+<p class="comment">Jika x, y, z adalah matriks berukuran sama (atau x vektor baris dan y vektor kolom),
+plot3d(x,y,z) menggambar permukaan parametrik melalui titik-titik data. Titik acak digambar
+dengan points=true, dan kurva ruang dengan &gt;wire.
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,180); s=linspace(-pi/2,pi/2,90)';
+&gt;x=cos(s)*cos(t); y=cos(s)*sin(t); z=sin(s);
+&gt;plot3d(x,y,z,&gt;hue,color=blue,&lt;frame,grid=[10,20],values=s,contourcolor=red,level=[90°-24°;90°-22°],scale=1.4,height=50°):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-010.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;d=1+0.2*(cos(4*t)+cos(8*s)); plot3d(cos(t)*cos(s)*d,sin(t)*cos(s)*d,sin(s)*d,hue=1,light=[1,0,1],frame=0,zoom=5):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-011.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;n=500; plot3d(normal(1,n),normal(1,n),normal(1,n),points=true,style="."):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-012.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,8pi,500); plot3d(sin(t),cos(t),t/10,&gt;wire,zoom=3):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-013.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;u=linspace(-1,1,10); v=linspace(0,2*pi,50)';
+&gt;X=(3+u*cos(v/2))*cos(v); Y=(3+u*cos(v/2))*sin(v); Z=u*sin(v/2);
+&gt;plot3d(X,Y,Z,&gt;anaglyph,&lt;frame,&gt;wire,scale=2.3):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-014.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;X=cumsum(normal(3,100)); plot3d(X[1],X[2],X[3],&gt;anaglyph,&gt;wire):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-015.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 4. Bola, bola berbonggol, awan titik acak, heliks, pita Möbius, dan jalan acak 3D.
+Bola diperoleh dari koordinat bola (cos s cos t, cos s sin t, sin s) dengan s sebagai
+lintang dan t sebagai bujur. Faktor d = 1 + 0,2(cos 4t + cos 8s) membuat bonggol-bonggol
+pada permukaan. Awan 500 titik dari distribusi normal berbentuk gumpalan di sekitar titik
+asal. Heliks (sin t, cos t, t/10) naik secara beraturan. Pita Möbius hanya memiliki satu
+sisi karena setengah putaran pada v/2. Jalan acak adalah jumlah kumulatif bilangan acak
+normal pada tiga sumbu.
+</p>
+<h1 class="comment"><a name="6._Gambar_3D_Interaktif_dan_Animasi">6. Gambar 3D Interaktif dan Animasi</a></h1>
+<p class="comment">Parameter &gt;user membuat gambar dapat diputar dengan tombol panah, diperbesar dengan + dan -,
+dan diakhiri dengan ENTER. Perintah view menampilkan nilai parameter pandangan saat ini.
+Parameter distance, zoom, angle, height, dan center mengatur kamera. Animasi dibuat dengan
+rotate("nama_fungsi"), yang memutar gambar dari fungsi yang tidak berparameter, sedangkan
+rotate=true, 1, atau 2 pada plot3d() membuat permukaan benda putar.
+</p>
+<pre class="prompt">&gt;plot3d("exp(-(x^2+y^2)/5)",r=10,n=80,fscale=4,scale=1.2,frame=3,&gt;user):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-016.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;view
+</pre>
+<pre class="output">[5,  2.6,  2,  0.4]
+</pre>
+<pre class="prompt">&gt;plot3d("x^2+y",distance=3,zoom=1,angle=pi/2,height=0):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-017.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^4+y^2",a=0,b=1,c=-1,d=1,angle=-20°,height=20°,center=[0.4,0,0],zoom=5):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-018.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;function testplot () := plot3d("x^2+y^3");
+&gt;rotate("testplot"); testplot():
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-019.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 5. Tiga bingkai dari animasi rotasi permukaan x² + y³. Animasi adalah rangkaian
+gambar dengan sudut pandang yang berubah sedikit demi sedikit. Gambar menunjukkan permukaan
+x² + y³ pada tiga azimut berbeda. Fungsi rotate() mengerjakan hal ini secara otomatis di
+EMT, dan tidak dapat dituangkan ke gambar statis pada dokumen ini.
+</p>
+<h1 class="comment"><a name="7._Fungsi_Parametrik_3D">7. Fungsi Parametrik 3D</a></h1>
+<p class="comment">Kurva ruang (x(t), y(t), z(t)) dan permukaan parametrik (x(u,v), y(u,v), z(u,v)) digambar
+dengan plot3d(x,y,z) dengan x, y, z hasil perhitungan dari vektor parameter. Contoh: heliks,
+torus (3 + cos u) cos v, (3 + cos u) sin v, sin u, dan pita Möbius.
+</p>
+<pre class="prompt">&gt;t=linspace(0,4pi,1000); plot3d(cos(t),sin(t),t/2pi,&gt;wire,linewidth=3,wirecolor=blue):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-020.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;u=linspace(0,2pi,60); v=linspace(0,2pi,60)';
+&gt;plot3d((3+cos(u))*cos(v),(3+cos(u))*sin(v),sin(u),&gt;hue,light=[1,0,1]):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-021.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 6. Heliks, torus, dan titik-titik di ruang. Heliks (cos t, sin t, t/2p) melingkar
+satu kali tiap kenaikan 1 pada sumbu z. Torus berjari-jari besar 3 dan jari-jari tabung 1.
+Panel kanan menampilkan beberapa titik di ruang 3D bersama garis bantu ke titik asal.
+</p>
+<h1 class="comment"><a name="8._Fungsi_Implisit_3D">8. Fungsi Implisit 3D</a></h1>
+<p class="comment">Permukaan implisit F(x, y, z) = 0 digambar dengan plot3d("F(x,y,z)",&gt;implicit) atau
+implicit=1, 2, 3 untuk pilihan metode. Rentang diatur dengan r atau xmin, xmax, dan
+seterusnya.
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^3+z*y-1",r=5,implicit=3):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-022.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;c=1; d=1;
+&gt;plot3d("((x^2+y^2-c^2)^2+(z^2-1)^2)*((y^2+z^2-c^2)^2+(x^2-1)^2)*((z^2+x^2-c^2)^2+(y^2-1)^2)-d",r=2,&lt;frame,&gt;implicit,&gt;user):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-023.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^2+4*x*z+z^3",&gt;implicit,r=2,zoom=2.5):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-024.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 7. Permukaan implisit. Persamaan x² + y³ + zy - 1 = 0 linear terhadap z sehingga
+permukaannya dapat ditulis z = (1 - x² - y³)/y, dengan lengkungan tajam di dekat y = 0.
+Persamaan x² + y² + 4xz + z³ = 0 membentuk dua lembar permukaan. Persamaan hasil kali enam
+suku (nilai d = 1) membentuk permukaan tertutup yang menyerupai bola berlekuk.
+</p>
+<h1 class="comment"><a name="9._Titik_di_Ruang_3D">9. Titik di Ruang 3D</a></h1>
+<p class="comment">Titik di ruang 3D digambar dengan plot3d(x,y,z,points=true) yang memakai vektor koordinat.
+Parameter style (misalnya ".", "o") mengatur bentuk titiknya.
+</p>
+<pre class="prompt">&gt;x=[1,0,0,1]; y=[0,1,0,1]; z=[0,0,1,1];
+&gt;plot3d(x,y,z,points=true,style="o",color=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-025.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Empat titik (1,0,0), (0,1,0), (0,0,1), dan (1,1,1) digambar sebagai titik merah, seperti
+pada panel kanan Gambar 6.
+</p>
+<h1 class="comment"><a name="10._Tampilan,_Warna,_dan_Sudut_Pandang">10. Tampilan, Warna, dan Sudut Pandang</a></h1>
+<p class="comment">Pewarnaan dengan cahaya dihidupkan oleh &gt;hue, dan arah sumber cahaya dengan light=[x,y,z].
+Parameter amb mengatur cahaya sekitar, color mengatur warna dasar (rgb(r,g,b) atau konstanta
+seperti red), wirecolor dan &gt;transparent mengatur kawat dan transparansi, serta grid
+mengatur kerapatan jaring. Sudut pandang diatur dengan angle (horizontal), height
+(vertikal), distance dan zoom (kamera), dan center (titik pusat pandang). Dengan &gt;user,
+kamera diputar memakai tombol panah, dan tombol l mengatur cahaya.
+</p>
+<pre class="prompt">&gt;plot3d("-x^2-y^2",hue=true,light=[0,1,1],amb=0,user=true,title="Press l and cursor keys (return to exit)"):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-026.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2/(x^2+y^2+1)",color=0,hue=true,grid=10):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-027.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^2",&gt;transparent,grid=10,wirecolor=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-028.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Pada permukaan -x² - y² (paraboloid terbuka ke bawah), pergeseran cahaya mengubah bagian
+yang tampak terang. Permukaan x²/(x²+y²+1) mendatar menuju 1 untuk |x| besar. Dengan
+&gt;transparent, permukaan menjadi tembus pandang sehingga jaring merah terlihat dari semua
+sisi.
+</p>
+<h1 class="comment"><a name="11._Kontur_dan_Bidang_Kontur">11. Kontur dan Bidang Kontur</a></h1>
+<p class="comment">Garis kontur adalah kurva z = konstan. Perintah &gt;contour menampilkan garis kontur pada
+permukaan, &gt;cp menampilkan bidang kontur (contour plane) di bawah permukaan, level mengatur
+nilai kontur (misalnya level=-1:0.1:1, atau level=[a;b] untuk daerah), spectral dan hue
+mengatur warna, dan cpcolor mengatur warna bidang kontur. figure(n,m) membagi jendela
+menjadi gambar-gambar kecil.
+</p>
+<pre class="prompt">&gt;plot3d("exp(-x^2-y^2)",r=2,n=100,level="thin",&gt;contour,&gt;spectral,fscale=1,scale=1.1,angle=45°,height=20°):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-029.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2-y^2",0,5,0,5,level=-1:0.1:1,color=redgreen):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-030.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^4",&gt;cp,cpcolor=green,cpdelta=0.2):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-031.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^y-y^x",level=0,a=0,b=6,c=0,d=6,contourcolor=red,n=100):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-032.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;figure(2,2); expr="y^3-x^2";
+&gt;figure(1); plot3d(expr,&lt;frame,&gt;cp,cpcolor=spectral);
+&gt;figure(2); plot3d(expr,&lt;frame,&gt;spectral,grid=10,cp=2);
+&gt;figure(3); plot3d(expr,&lt;frame,&gt;contour,color=gray,nc=5,cp=3,cpcolor=greenred);
+&gt;figure(4); plot3d(expr,&lt;frame,&gt;hue,grid=10,&gt;transparent,&gt;cp,cpcolor=gray);
+&gt;figure(0):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-033.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 8. Kontur pada permukaan dan bidang kontur. Pada e^(-x²-y²), kontur-kontur berupa
+lingkaran sepusat yang makin rapat di lereng yang curam. Pada x² - y², kontur dengan nilai 0
+adalah garis y = ±x, dan bidang kontur di bawah memperlihatkan pola hiperbola. Untuk x² +
+y4, bidang kontur hijau menunjukkan kurva tingkat berbentuk oval pipih.
+</p>
+<h1 class="comment"><a name="12._Grafik_3D_dalam_Modus_Anaglif">12. Grafik 3D dalam Modus Anaglif</a></h1>
+<p class="comment">Modus anaglif memerlukan kacamata merah-cyan. Dua gambar dari sudut pandang yang sedikit
+berbeda ditumpuk sehingga tampak bertiga dimensi. Tambahkan &gt;anaglyph pada plot3d().
+</p>
+<pre class="prompt">&gt;plot3d("x^2+y^3",&gt;anaglyph,&gt;contour,angle=30°):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-034.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x^2*y^3-y",&gt;spectral,&gt;contour,zoom=3.2):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-035.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;u:=linspace(-pi,pi,160); v:=linspace(-pi,pi,400)';
+&gt;x:=(4*(1+.25*sin(3*v))+cos(u))*cos(2*v);
+&gt;y:=(4*(1+.25*sin(3*v))+cos(u))*sin(2*v);
+&gt;z=sin(u)+2*cos(3*v);
+&gt;plot3d(x,y,z,frame=0,scale=1.5,hue=1,light=[1,0,-1],zoom=2.8,&gt;anaglyph):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-036.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 9. Permukaan x² + y³ dalam modus anaglif (gambar merah dan cyan). Gambar merah dan
+cyan sedikit bergeser. Jika dilihat dengan kacamata merah-cyan, permukaan tampak keluar dari
+layar. Tanpa kacamata, tampak tepi berwarna di sekitar permukaan.
+</p>
+<h1 class="comment"><a name="13._Diagram_Batang_3D">13. Diagram Batang 3D</a></h1>
+<p class="comment">Diagram batang 3D memakai plot3d(xa,ya,z,bar=true) dengan xa dan ya adalah kisi yang
+diperlebar untuk lebar batang. columnsplot3d() menggambar diagram kolom dari matriks nilai,
+misalnya frekuensi hasil lemparan dadu.
+</p>
+<pre class="prompt">&gt;x=-1:0.1:1; y=x'; z=x^2+y^2;
+&gt;xa=(x|1.1)-0.05; ya=(y_1.1)-0.05;
+&gt;plot3d(xa,ya,z,bar=true):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-037.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;Z=intrandom(5,100,6); v=zeros(5,6);
+&gt;loop 1 to 5; v[#]=getmultiplicities(1:6,Z[#]); end;
+&gt;columnsplot3d(v',scols=1:5,ccols=[1:5]):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-038.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 10. Diagram batang 3D untuk z = x² + y² dan frekuensi lemparan dadu. Batang-batang
+membentuk permukaan x² + y² dengan tinggi terendah di pusat dan tertinggi di sudut. Pada
+diagram kolom, setiap warna adalah satu seri (100 lemparan dadu) dan tinggi batang adalah
+frekuensi tiap angka 1–6; frekuensinya berbeda tiap eksekusi karena bilangan acak.
+</p>
+<h1 class="comment"><a name="14._Permukaan_Benda_Putar">14. Permukaan Benda Putar</a></h1>
+<p class="comment">Benda putar terbentuk jika kurva diputar mengelilingi sumbu. Pada plot3d(), rotate=1 memutar
+kurva y = f(x) mengelilingi sumbu x, rotate=2 membuat benda putar lain. Untuk kurva
+implisit, jari-jari r dalam koordinat kutub dicari dengan bisect dari persamaan F(r cos a, r
+sin a) = 0, lalu permukaan dibentuk dengan menggeser sudut putar s.
+</p>
+<pre class="prompt">&gt;plot3d("x^2+1",a=-1,b=1,rotate=true,grid=5):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-039.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("sqrt(25-x^2)",a=0,b=5,rotate=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-040.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;plot3d("x*sin(x)",a=0,b=6pi,rotate=2):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-041.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;ekspresi &amp;= (x^2+y^2-1)^3-x^2*y^3;
+&gt;function fr(r,a) &amp;= ekspresi with [x=r*cos(a),y=r*sin(a)] | trigreduce;
+&gt;function map f(a) := bisect("fr",0,2;a);
+&gt;t=linspace(-pi/2,pi/2,100); r=f(t); s=linspace(pi,2pi,100)';
+&gt;plot3d(r*cos(t)*sin(s),r*cos(t)*cos(s),r*sin(t),&gt;hue,&lt;frame,color=red,zoom=4,amb=0,max=0.7,grid=12,height=50°):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-042.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<p class="comment">Gambar 11. Benda putar: kurva hati, setengah lingkaran, dan x sin x. Putaran y = v(25 - x²)
+pada [0, 5] mengelilingi sumbu x menghasilkan setengah bola jari-jari 5 (volumnya (2/3)p·5³
+˜ 261,8). Kurva implisit (x²+y²-1)³ - x²y³ = 0 berbentuk hati; memutarnya menghasilkan benda
+mirip buah hati tiga dimensi. Fungsi x sin x menghasilkan benda berbentuk gelombang yang
+amplitudonya membesar.
+</p>
+<h1 class="comment"><a name="15._Grafik_3D_dengan_POV-Ray_di_EMT">15. Grafik 3D dengan POV-Ray di EMT</a></h1>
+<p class="comment">POV-Ray adalah program ray tracing gratis yang menghasilkan gambar 3D realistis dengan
+bayangan dan pencahayaan. Di EMT, berkas povray.e memuat fungsi pov3d() untuk permukaan, dan
+fungsi untuk objek seperti bola dan silinder. POV-Ray harus dipasang terpisah, dan lokasi
+pvengine.exe diberikan lewat variabel defaultpovray. Bagian ini tidak dapat dijalankan di
+lingkungan penyusunan, sehingga hanya perintahnya yang ditulis dan tanpa gambar hasil.
+</p>
+<pre class="prompt">&gt;load povray;
+&gt;defaultpovray="C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe"
+</pre>
+<pre class="output">C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe
+</pre>
+<pre class="prompt">&gt;plot3d("x^2+y^2",zoom=2):
+</pre>
+<p class="image">
+<img class="euler" src="images/4_25030630114_Plor3D_EMT-043.png" width="432" height="288" alt="4_25030630114_Plor3D_EMT" />
+</p>
+<pre class="prompt">&gt;pov3d("x^2+y^2",zoom=3);
+</pre>
+<pre class="output">exec:
+    return _exec(program,param,dir,print,hidden,wait);
+povray:
+    exec(program,params,defaulthome);
+Try "trace errors" to inspect local variables after errors.
+pov3d:
+    if povray then povray(currentfile,w,h,w/h); endif;
+</pre>
+<pre class="prompt">&gt;pov3d("x^2+y^3",axiscolor=red,angle=-45°,&gt;anaglyph,look=povlook(cyan,0.2),level=-1:0.5:1,zoom=3.8);
+</pre>
+<pre class="output">exec:
+    return _exec(program,param,dir,print,hidden,wait);
+povray:
+    exec(program,params,defaulthome);
+Try "trace errors" to inspect local variables after errors.
+pov3d:
+    if povray then povray(currentfile,w,h,w/h); endif;
+</pre>
+<pre class="prompt">&gt;pov3d("((x-1)^2+y^2)*((x+1)^2+y^2)/40",r=2,angle=-120°,level=1/40,dlevel=0.005,light=[-1,1,1],height=10°,n=50,&lt;fscale,zoom=3.8);
+</pre>
+<pre class="output">exec:
+    return _exec(program,param,dir,print,hidden,wait);
+povray:
+    exec(program,params,defaulthome);
+Try "trace errors" to inspect local variables after errors.
+pov3d:
+    if povray then povray(currentfile,w,h,w/h); endif;
+</pre>
+<p class="comment">Perintah pov3d() menghasilkan gambar yang lebih halus daripada plot3d() karena memakai ray
+tracing. Parameter level dan dlevel menambahkan kontur tipis, look=povlook(...) mengatur
+bahan permukaan, dan &gt;anaglyph menghasilkan pasangan gambar merah-cyan. Hasilnya muncul di
+jendela setelah POV-Ray selesai merender.
+</p>
+<h1 class="comment"><a name="Contoh_Soal_dan_Penyelesaian_dengan_plot3d">Contoh Soal dan Penyelesaian dengan plot3d</a></h1>
+<p class="comment">Berikut contoh soal kalkulus yang diselesaikan dengan plot3d(). Setiap soal ditulis dalam
+LaTeX pada komentar notebook, kemudian dijelaskan hasilnya.
+</p>
+<pre class="prompt">&gt;// Soal 1
+&gt;plot3d("4-x^2-y^2",r=2,&gt;contour):
+</pre>
+<pre class="prompt">&gt;// Soal 2
+&gt;plot3d("x^2-y^2",r=2,&gt;cp):
+</pre>
+<pre class="prompt">&gt;// Soal 3
+&gt;plot3d("sin(sqrt(x^2+y^2))/sqrt(x^2+y^2)",r=10,n=80,&gt;hue):
+</pre>
+<pre class="prompt">&gt;// Soal 4
+&gt;plot3d("sqrt(x^2+y^2)",r=2,&gt;hue):
+</pre>
+<p class="comment">Gambar 12. Soal 1 sampai Soal 4. Soal 1: z = 4 - x² - y² adalah paraboloid terbuka ke bawah
+dengan puncak (0,0,4), berpotongan dengan bidang z = 0 pada lingkaran x² + y² = 4 (jari-jari
+2). Soal 2: z = x² - y² adalah permukaan pelana; titik (0,0,0) adalah titik pelana, bukan
+ekstrem. Soal 3: z = sin r / r adalah gelombang yang meredam dengan puncak di tengah (nilai
+limit 1 di r ? 0). Soal 4: z = v(x²+y²) adalah kerucut bersudut siku dengan titik di
+(0,0,0); bola x² + y² + z² = 2,25 memotong kerucut di lingkaran z = 1,06 (bola ini hanya
+pelengkap pada gambar di dokumen ini; perintah EMT di atas hanya menggambar kerucut).
+</p>
+</body>
+</html>

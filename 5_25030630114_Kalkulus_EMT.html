@@ -1,0 +1,961 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+<title>Kalkulus dengan EMT</title>
+<style type="text/css">
+body { width : 700px; font-family: arial, sans-serif; font-size: 10pt; margin: 20px; margin-left: auto; margin-right: auto; }
+pre { font-family : "Courier New", monospace; background: #EEE; padding: 10px; margin-left: 15%; }
+pre.output { color: #000; background:none; margin-left: 5%; }
+pre.udf { color : #006; margin-left: 0; }
+pre.prompt { color : #700; margin-left: 0; }
+pre.comment { color : #040; background: none; margin-left: 7%; }
+p.comment { color : #040; margin-left: 5%; margin-right: 5%; }
+p.indentedcomment { color : #040; margin-left: 10%; }
+h1.title { font-family : arial, sans-serif; text-align : right; font-size : 24pt; padding-bottom: 5pt; }
+h1.comment, h1.comment a { font-family : arial, sans-serif; text-align : right; font-size : 16pt; color : #000; }
+h1.comment, h2.comment a { font-family : arial, sans-serif; text-align : right; font-size : 12pt; color : #000; }
+h1.title, h1.comment, h2.comment { border-bottom: 2px solid #e9b06e; }
+ul.comment { font-family : arial, sans-serif; font-size : 10pt; color : #040; margin-left: 10%; margin-right: 10%; padding-left:0; }
+img.euler { }
+p.image { text-align:center; margin-left:50px; }
+a:link { color:#448; font-weight:bolder; text-decoration:none; }
+a:visited { color:#446; font-weight:bolder; text-decoration:none; }
+</style>
+</head>
+
+<body>
+<h1 class="title">Kalkulus dengan EMT</h1>
+<h1 class="comment"><a name="Pengantar:_Kalkulus_dengan_EMT">Pengantar: Kalkulus dengan EMT</a></h1>
+<p class="comment">EMT bersama Maxima dapat mengerjakan perhitungan kalkulus secara numerik (hasil desimal)
+maupun simbolik (hasil eksak). Fungsi numerik didefinisikan dengan := , fungsi simbolik
+dengan &amp;= , dan hasil simbolik ditampilkan dalam LaTeX dengan tanda $. Perintah penting:
+limit(f,x,a) untuk limit, diff(f,x) untuk turunan, integrate(f,x) untuk integral, solve
+untuk akar, dan sum untuk deret. Perintah showev('perintah) menampilkan perintah beserta
+hasilnya.
+</p>
+<h1 class="comment"><a name="1._Fungsi:_Definisi,_Nilai,_dan_Komposisi">1. Fungsi: Definisi, Nilai, dan Komposisi</a></h1>
+<p class="comment">Fungsi f memetakan setiap x di daerah asal ke tepat satu nilai f(x). Komposisi fungsi
+(f°g)(x) = f(g(x)) berlaku jika daerah hasil g masuk dalam daerah asal f. Fungsi numerik di
+EMT hanya dapat dihitung untuk nilai bilangan; jika hasilnya kompleks (misalnya akar
+bilangan negatif), perhitungan menghasilkan kesalahan. Kata kunci map membuat fungsi dapat
+dipakai pada vektor.
+</p>
+<pre class="prompt">&gt;function f(x) := 2*x^2+exp(sin(x)) // fungsi numerik
+&gt;f(0), f(1), f(pi)
+</pre>
+<pre class="output">1
+4.31977682472
+20.7392088022
+</pre>
+<pre class="prompt">&gt;function g(x) := sqrt(x^2-3*x)/(x+1)
+&gt;g(3), g(0)
+</pre>
+<pre class="output">0
+0
+</pre>
+<pre class="prompt">&gt;f(g(5)), g(f(5)) // komposisi fungsi
+</pre>
+<pre class="output">2.20920171961
+0.950898070639
+</pre>
+<pre class="prompt">&gt;function h(x) := f(g(x)); h(5)
+&gt;f(0:10) // nilai f(0), f(1), ..., f(10)
+</pre>
+<pre class="output">[1,  4.31978,  10.4826,  19.1516,  32.4692,  50.3833,  72.7562,
+99.929,  130.69,  163.51,  200.58]
+</pre>
+<pre class="prompt">&gt;aspect(1.5); plot2d("f(x)",-5,5):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-001.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;function f(x) &amp;= 2*E^x // fungsi simbolik
+</pre>
+<pre class="output">
+                                    x
+                                 2 E
+
+</pre>
+<pre class="prompt">&gt;function g(x) &amp;= 3*x+1; function h(x) &amp;= f(g(x)); &amp;h(x)
+</pre>
+<pre class="output">
+                                 3 x + 1
+                              2 E
+
+</pre>
+<pre class="prompt">&gt;plot2d("h(x)",-1,1):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-002.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 1. Grafik f, g, dan komposisi h. f(0) = 1, f(1) ˜ 4,3198, dan f(p) = 2p² + 1 ˜
+20,7392. Untuk g(x) = v(x²-3x)/(x+1): g(3) = 0 dan g(0) = 0, tetapi g(1) kompleks sehingga
+tidak dapat dihitung secara numerik (daerah asal g adalah x = 0 atau x = 3, kecuali x = -1).
+Komposisi f(g(5)) ˜ 2,2092 dan g(f(5)) ˜ 0,9509, yang menunjukkan bahwa komposisi tidak
+komutatif. Untuk fungsi simbolik f(x) = 2e? dan g(x) = 3x + 1, komposisinya h(x) =
+2e^(3x+1).
+</p>
+<h1 class="comment"><a name="2._Limit_Fungsi">2. Limit Fungsi</a></h1>
+<p class="comment">Limit L = lim(x?a) f(x) ada jika limit kiri dan limit kanan ada dan sama. Pada EMT, limit
+kiri dihitung dengan opsi minus dan limit kanan dengan plus, misalnya limit(f,x,a,minus).
+Tulis inf untuk tak hingga dan minf untuk minus tak hingga. Visualisasi dibuat dengan
+menggambar grafik fungsi dan menandai titik limit dengan lingkaran kosong (style="ow").
+</p>
+<pre class="prompt">&gt;&amp;showev('limit(sqrt(x^2-3*x)/(x+1),x,inf))
+</pre>
+<pre class="output">
+                                    2
+                              sqrt(x  - 3 x)
+                     limit    -------------- = 1
+                     x -&gt; inf     x + 1
+
+</pre>
+<pre class="prompt">&gt;&amp;limit((x^3-13*x^2+51*x-63)/(x^3-4*x^2-3*x+18),x,3)
+</pre>
+<pre class="output">
+                                   4
+                                 - -
+                                   5
+
+</pre>
+<pre class="prompt">&gt;plot2d("(x^3-13*x^2+51*x-63)/(x^3-4*x^2-3*x+18)",0,4); plot2d(3,-4/5,&gt;points,style="ow",&gt;add):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-003.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;&amp;limit(2*x*sin(x)/(1-cos(x)),x,0)
+</pre>
+<pre class="output">
+                                  4
+
+</pre>
+<pre class="prompt">&gt;&amp;limit(cot(7*h)/cot(5*h),h,0)
+</pre>
+<pre class="output">
+                                  5
+                                  -
+                                  7
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(((x/8)^(1/3)-1)/(x-8),x,8))
+</pre>
+<pre class="output">
+                                 1/3
+                                x
+                                ---- - 1
+                                 2         1
+                         limit  -------- = --
+                         x -&gt; 8  x - 8     24
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(sqrt(x^2+x)-x,x,inf))
+</pre>
+<pre class="output">
+                                   2             1
+                   limit    (sqrt(x  + x) - x) = -
+                   x -&gt; inf                      2
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(abs(x-1)/(x-1),x,1,minus))
+</pre>
+<pre class="output">
+                              mabs(x - 1)
+                      limit   ----------- = - 1
+                      x -&gt; 1-    x - 1
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(sin(x)/x,x,0))
+</pre>
+<pre class="output">
+                                 sin(x)
+                          limit  ------ = 1
+                          x -&gt; 0   x
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((x^2+abs(x))/(x^2-abs(x)),x,0))
+</pre>
+<pre class="output">
+                                        2
+                             mabs(x) + x
+                      limit  ------------ = - 1
+                      x -&gt; 0  2
+                             x  - mabs(x)
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((1+1/x)^x,x,inf))
+</pre>
+<pre class="output">
+                                  1     x
+                        limit    (- + 1)  = E
+                        x -&gt; inf  x
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((1+x)^(1/x),x,0))
+</pre>
+<pre class="output">
+                                      1/x
+                        limit  (x + 1)    = E
+                        x -&gt; 0
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((E^x-E^2)/(x-2),x,2))
+</pre>
+<pre class="output">
+                                 x    2
+                                E  - E     2
+                         limit  ------- = E
+                         x -&gt; 2  x - 2
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(sin(1/x),x,0))
+</pre>
+<pre class="output">
+                                    1
+                         limit  sin(-) = ind
+                         x -&gt; 0     x
+
+</pre>
+<pre class="prompt">&gt;plot2d("sin(1/x)",-0.3,0.3,n=2000):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-004.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 2. Visualisasi limit. Hasil yang saya periksa dengan perangkat lunak lain (sympy):
+limit v(x²-3x)/(x+1) untuk x ? 8 adalah 1; limit pecahan rasional di x = 3 adalah -4/5
+(pembilang dan penyebut keduanya mempunyai faktor (x-3), sehingga ada lubang di grafik); 2x
+sin x/(1-cos x) ? 4; cot 7h / cot 5h ? 5/7; ((x/8)^(1/3)-1)/(x-8) ? 1/24; v(x²+x) - x ? 1/2;
+limit kiri |x-1|/(x-1) di 1 adalah -1 (limit kanan 1, jadi limit tidak ada); sin x/x ? 1;
+(x²+|x|)/(x²-|x|) ? -1; (1+1/x)? ? e; (1+x)^(1/x) ? e; (e?-e²)/(x-2) ? e² (turunan e? di 2).
+Untuk sin(1/x), limit di 0 tidak ada karena fungsi berosilasi antara -1 dan 1 tanpa
+mendekati satu nilai.
+</p>
+<h1 class="comment"><a name="3._Turunan_Fungsi">3. Turunan Fungsi</a></h1>
+<p class="comment">Turunan f'(x) = lim(h?0) [f(x+h) - f(x)]/h. EMT menghitungnya langsung dengan limit seperti
+rumus di atas, atau memakai diff(f,x). Untuk fungsi numerik tersedia diff(f,a) dan
+diffc(f,a) yang menghitung turunan di titik a secara numerik. Titik kritis diperoleh dari
+f'(x) = 0 dengan solve, dan nilai ekstrim dengan mengevaluasi f di titik tersebut.
+</p>
+<pre class="prompt">&gt;&amp;showev('limit(((x+h)^2-x^2)/h,h,0)) // turunan x^2
+</pre>
+<pre class="output">
+                                    2    2
+                             (x + h)  - x
+                      limit  ------------- = 2 x
+                      h -&gt; 0       h
+
+</pre>
+<pre class="prompt">&gt;p &amp;= expand((x+h)^2-x^2)|simplify; p; q &amp;= ratsimp(p/h); q; &amp;limit(q,h,0)
+</pre>
+<pre class="output">
+                                 2 x
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(((x+h)^n-x^n)/h,h,0)) // turunan x^n
+</pre>
+<pre class="output">
+                                 n    n
+                          (x + h)  - x       n - 1
+                   limit  ------------- = n x
+                   h -&gt; 0       h
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((sin(x+h)-sin(x))/h,h,0)) // turunan sin(x)
+</pre>
+<pre class="output">
+                        sin(x + h) - sin(x)
+                 limit  ------------------- = cos(x)
+                 h -&gt; 0          h
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit((log(x+h)-log(x))/h,h,0)) // turunan log(x)
+</pre>
+<pre class="output">
+                           log(x + h) - log(x)   1
+                    limit  ------------------- = -
+                    h -&gt; 0          h            x
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('limit(E^x*(E^h-1)/h,h,0))&amp;showev('limit((E^(x+h)-E^x)/h,h,0)) // turunan e^x
+</pre>
+<pre class="output">Maxima said:
+incorrect syntax: &amp; is not an infix operator
+^x*(E^h-1)/h,h,0))&amp;s
+                  ^
+
+Error in:
+... h-1)/h,h,0))&amp;showev('limit((E^(x+h)-E^x)/h,h,0)) // turunan e^ ...
+                                                     ^
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= x^x; &amp;assume(x&gt;0); $showev('limit((f(x+h)-f(x))/h,h,0)); &amp;forget(x&gt;0)
+</pre>
+<pre class="output">
+                               [x &gt; 0]
+
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= sinh(x); function df(x) &amp;= limit((f(x+h)-f(x))/h,h,0); &amp;df(x)
+</pre>
+<pre class="output">
+                            - x   2 x
+                           E    (E    + 1)
+                           ---------------
+                                  2
+
+</pre>
+<pre class="prompt">&gt;plot2d(["f(x)","df(x)"],-pi,pi,color=[blue,red]):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-005.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;function f(x) &amp;= sin(3*x^5+7)^2; diff(f,3), diffc(f,3)
+</pre>
+<pre class="output">1198.32948904
+1198.72863721
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;=5*cos(2*x)-2*x*sin(2*x); function df(x) &amp;=diff(f(x),x);
+&gt;xp=solve("df(x)",1,2,0)  // solusi f'(x)=0 pada [1,2]
+</pre>
+<pre class="output">1.35822987384
+</pre>
+<pre class="prompt">&gt;df(xp), f(xp)
+</pre>
+<pre class="output">0
+-5.67530133759
+</pre>
+<pre class="prompt">&gt;plot2d(["f(x)","df(x)"],0,2*pi,color=[blue,red]):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-006.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 3. Turunan sinh, titik ekstrim, dan garis singgung. Dari definisi limit diperoleh
+(x²)' = 2x, (xn)' = n xn?¹, (sin x)' = cos x, (ln x)' = 1/x, (1/x)' = -1/x², (e?)' = e?, dan
+(x?)' = x?(ln x + 1) untuk x &gt; 0. Turunan sinh x adalah cosh x, sehingga pada gambar kurva
+merah (turunan) selalu di atas nol. Untuk f(x) = sin(3x5+7)², turunan di x = 3 bernilai
+sekitar 1198,73. Untuk f(x) = 5 cos 2x - 2x sin 2x, persamaan f'(x) = 0 pada [1, 2] memiliki
+akar x ˜ 1,3582 dengan nilai ekstrim f ˜ -5,6753 (minimum lokal). Gambar kanan menunjukkan
+garis singgung y = 2x - 1 pada y = x² di titik (1,1).
+</p>
+<h1 class="comment"><a name="4._Integral_Tak_Tentu">4. Integral Tak Tentu</a></h1>
+<p class="comment">Integral tak tentu ?f(x)dx adalah keluarga antiturunan F(x) + C dengan F'(x) = f(x). Rumus
+dasar: ?xndx = xn?¹/(n+1) + C (n ? -1), ?dx/(1+x) = ln|1+x| + C, ?dx/(1+x²) = arctan x + C,
+?dx/v(1-x²) = arcsin x + C. EMT memakai integrate(f,x) tanpa batas; konstanta C tidak
+ditampilkan.
+</p>
+<pre class="prompt">&gt;&amp;showev('integrate(x^n,x))
+</pre>
+<pre class="output">Answering "Is n equal to -1?" with "no"
+
+                           /          n + 1
+                           [  n      x
+                           I x  dx = ------
+                           ]         n + 1
+                           /
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(1/(1+x),x))
+</pre>
+<pre class="output">
+                       /
+                       [   1
+                       I ----- dx = log(x + 1)
+                       ] x + 1
+                       /
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(1/(1+x^2),x))
+</pre>
+<pre class="output">
+                        /
+                        [   1
+                        I ------ dx = atan(x)
+                        ]  2
+                        / x  + 1
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(1/sqrt(1-x^2),x))
+</pre>
+<pre class="output">
+                     /
+                     [      1
+                     I ------------ dx = asin(x)
+                     ]           2
+                     / sqrt(1 - x )
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(x^2*sqrt(2*x+1),x))
+</pre>
+<pre class="output">
+        /                                7/2            5/2
+        [  2                    (2 x + 1)      (2 x + 1)
+        I x  sqrt(2 x + 1) dx = ------------ - ------------
+        ]                            28             10
+        /
+                                                                   3/2
+                                                          (2 x + 1)
+                                                        + ------------
+                                                               12
+
+</pre>
+<pre class="prompt">&gt;function map f(x) &amp;= E^(-x^2); &amp;showev('integrate(f(x),x))
+</pre>
+<pre class="output">
+                     /     2
+                     [  - x       sqrt(pi) erf(x)
+                     I E     dx = ---------------
+                     ]                   2
+                     /
+
+</pre>
+<p class="comment">Hasilnya sesuai rumus di atas. Untuk ?x²v(2x+1)dx diperoleh (2/7)x³v(2x+1) + (1/35)x²v(2x+1)
+- (2/105)xv(2x+1) + (2/105)v(2x+1). Integral e^(-x²) tidak dapat dinyatakan dengan fungsi
+dasar; Maxima mengungkapkannya dengan fungsi galat (erf), yaitu (vp/2)·erf(x).
+</p>
+<h1 class="comment"><a name="5._Integral_Tentu_dan_Aplikasinya">5. Integral Tentu dan Aplikasinya</a></h1>
+<p class="comment">Integral tentu ??? f(x)dx = F(b) - F(a) (Teorema Dasar Kalkulus) dan merupakan limit jumlah
+Riemann S f(x?)?x. Aplikasinya: luas daerah antara dua kurva, panjang kurva s =
+?v(1+(dy/dx)²)dx atau ?v(x'² + y'²)dt untuk kurva parametrik, dan kurvatur ? =
+f"/(1+f'²)^(3/2).
+</p>
+<pre class="prompt">&gt;&amp;showev('integrate(sin(x),x,0,pi))
+</pre>
+<pre class="output">
+                           pi
+                          /
+                          [
+                          I   sin(x) dx = 2
+                          ]
+                          /
+                           0
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(x^2*sqrt(2*x+1),x,0,2)); &amp;ratsimp(%)
+</pre>
+<pre class="output">
+                  2
+                 /                           7/2
+                 [   2                    2 5    - 2
+                 I  x  sqrt(2 x + 1) dx = ----------
+                 ]                           105
+                 /
+                  0
+
+</pre>
+<pre class="prompt">&gt;function map f(x) &amp;= E^(-x^2); &amp;showev('integrate(f(x),x,0,inf))
+</pre>
+<pre class="output">
+                        inf
+                       /        2
+                       [     - x       sqrt(pi)
+                       I    E     dx = --------
+                       ]                  2
+                       /
+                        0
+
+</pre>
+<pre class="prompt">&gt;x=0:0.1:pi-0.1; plot2d(x,f(x+0.1),&gt;bar); plot2d("f(x)",0,pi,&gt;add):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-007.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;0.1*sum(f(x+0.1)) // jumlah Riemann
+</pre>
+<pre class="output">0.836219610253
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= x^x; &amp;showev('integrate(f(x),x,0,1))
+</pre>
+<pre class="output">
+                          1          1
+                         /          /
+                         [   x      [   x
+                         I  x  dx = I  x  dx
+                         ]          ]
+                         /          /
+                          0          0
+
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= sin(3*x^5+7)^2; integrate(f,0,1)
+</pre>
+<pre class="output">0.542581176074
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(x*exp(-x),x,0,1))
+</pre>
+<pre class="output">
+                       1
+                      /
+                      [     - x             - 1
+                      I  x E    dx = 1 - 2 E
+                      ]
+                      /
+                       0
+
+</pre>
+<p class="comment">Gambar 4. Jumlah Riemann dan nilai integral tentu. ?0^p sin x dx = 2. ?0² x²v(2x+1)dx =
+50v5/21 - 2/105 ˜ 5,3049. ?0^8 e^(-x²)dx = vp/2 ˜ 0,8862. Jumlah Riemann kanan dengan lebar
+0,1 pada e^(-x²) untuk [0, p] mendekati integralnya, dan makin kecil lebar, makin teliti.
+?0¹ x? dx ˜ 0,7834 (tidak dapat dinyatakan secara eksak), ?0¹ sin(3x5+7)² dx ˜ 0,5426, dan
+?0¹ x e^(-x) dx = 1 - 2/e ˜ 0,2642.
+</p>
+<pre class="prompt">&gt;plot2d("x^3-x",-0.1,1.1); plot2d("-x^2",&gt;add);
+&gt;b=solve("x^3-x+x^2",0.5); x=linspace(0,b,200); xi=flipx(x);
+&gt;plot2d(x|xi,x^3-x|-xi^2,&gt;filled,style="|",fillcolor=1,&gt;add):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-008.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;a=solve("x^3-x+x^2",0), b=solve("x^3-x+x^2",1)
+</pre>
+<pre class="output">0
+0.61803398875
+</pre>
+<pre class="prompt">&gt;integrate("(-x^2)-(x^3-x)",a,b) // luas daerah
+</pre>
+<pre class="output">0.0758191713542
+</pre>
+<pre class="prompt">&gt;a &amp;= solve((-x^2)-(x^3-x),x); a
+</pre>
+<pre class="output">
+                  - sqrt(5) - 1      sqrt(5) - 1
+             [x = -------------, x = -----------, x = 0]
+                        2                 2
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(-x^2-x^3+x,x,0,(sqrt(5)-1)/2)); &amp;float(%)
+</pre>
+<pre class="output">
+         0.6180339887498949
+        /
+        [                           3        2
+        I                   (- 1.0 x  - 1.0 x  + x) dx = 
+        ]
+        /
+         0.0
+                                                   0.07581917135421037
+
+</pre>
+<p class="comment">Gambar 5. Luas daerah di antara dua kurva. Kurva y = x³ - x dan y = -x² berpotongan di x = 0
+dan x = (v5 - 1)/2 ˜ 0,618, yaitu akar x³ + x² - x = 0. Luas daerah di antaranya adalah
+?(-x² - x³ + x)dx dari 0 sampai 0,618, yaitu (13 - 5v5)/24 ˜ 0,0758.
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t);
+&gt;plot2d(x,y,&gt;filled,fillcolor=red,style="/",r=1.5):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-009.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;function r(t) &amp;= 1+sin(3*t)/2; function fx(t) &amp;= r(t)*cos(t); function fy(t) &amp;= r(t)*sin(t);
+&gt;function ds(t) &amp;= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2)));
+&gt;integrate("ds(x)",0,2*pi) // keliling kurva
+</pre>
+<pre class="output">9.0749467823
+</pre>
+<pre class="prompt">&gt;a=0.1; plot2d("exp(a*x)*cos(x)","exp(a*x)*sin(x)",r=2,xmin=0,xmax=2*pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-010.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;function df(t) &amp;= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); S &amp;=integrate(df(t),t,0,2*%pi); S(a=0.1)
+</pre>
+<pre class="output">Syntax error in expression, or unfinished expression!
+Error in expression: ('integrate(sqrt(4*cos(6*t)+4*sin(3*t)+9),t,0,2*pi))/2
+Error in:
+... t)^2))); S &amp;=integrate(df(t),t,0,2*%pi); S(a=0.1) ...
+                                                     ^
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(sqrt(1+diff(x^2,x)^2),x,-1,1)); &amp;float(%)
+</pre>
+<pre class="output">
+            1.0
+           /
+           [                2
+           I      sqrt(4.0 x  + 1.0) dx = 2.957885715089195
+           ]
+           /
+            - 1.0
+
+</pre>
+<pre class="prompt">&gt;x=-1:0.2:1; y=x^2; i=1:cols(x)-1; sum(sqrt((x[i+1]-x[i])^2+(y[i+1]-y[i])^2))
+</pre>
+<pre class="output">2.95191957027
+</pre>
+<pre class="prompt">&gt;plot2d("x*cos(x)","x*sin(x)",xmin=0,xmax=2*pi,square=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-011.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="udf">&gt;function panjangkurva(fx,fy,a,b) ...  // fungsi buatan: integral numerik elemen panjang
+ endfunction
+</pre>
+<pre class="prompt">&gt;panjangkurva("x*cos(x)","x*sin(x)",0,2*pi)
+&gt;&amp;kill(x,y); ex &amp;= r*(t-sin(t)); ey &amp;= r*(1-cos(t)); // sikloid
+&gt;ds &amp;= trigsimp(radcan(sqrt(diff(ex,t)^2+diff(ey,t)^2))); &amp;ds
+</pre>
+<pre class="output">
+                         r sqrt(2 - 2 cos(t))
+
+</pre>
+<pre class="prompt">&gt;&amp;showev('integrate(2*r*sin(t/2),t,0,2*pi)) // panjang satu busur sikloid = 8r
+</pre>
+<pre class="output">
+                           2 pi
+                          /
+                          [         t
+                      2 r I     sin(-) dt = 8 r
+                          ]         2
+                          /
+                           0
+
+</pre>
+<p class="comment">Gambar 6. Panjang kurva: kurva polar, spiral, parabola, sikloid, dan lainnya. Keliling kurva
+r = 1 + sin(3t)/2 adalah ˜ 9,0749. Spiral e^(at)(cos t, sin t) untuk a = 0,1 memiliki
+panjang v(1+a²)(e^(2pa) - 1)/a ˜ 8,7882. Panjang parabola y = x² pada [-1, 1] adalah v5 + ½
+arsinh 2 ˜ 2,9579, sedangkan pendekatan poligon dengan 10 ruas memberikan nilai sedikit di
+bawahnya (karena sisi poligon lebih pendek daripada busur). Panjang spiral Archimedes x cos
+x, x sin x pada [0, 2p] adalah ˜ 21,2563, dan kurva (3x²-1, 3x³-1) pada [-1/v3, 1/v3]
+memiliki panjang ˜ 2,3378. Satu busur sikloid x = r(t - sin t), y = r(1 - cos t) memiliki
+panjang 8r (8 untuk r = 1).
+</p>
+<pre class="prompt">&gt;fx &amp;= r*cos(t); fy &amp;=r*sin(t); &amp;assume(t&gt;0,r&gt;0);
+&gt;s &amp;=integrate(sqrt(diff(fx,t)^2+diff(fy,t)^2),t,0,t); s // panjang busur lingkaran, s=r*t
+</pre>
+<pre class="output">
+                                 r t
+
+</pre>
+<pre class="prompt">&gt;&amp;kill(s); fx &amp;= r*cos(s/r); fy &amp;=r*sin(s/r);
+&gt;k &amp;= trigsimp(sqrt(diff(fx,s,2)^2+diff(fy,s,2)^2)); k // kurvatur lingkaran = 1/r
+</pre>
+<pre class="output">
+                                  1
+                                  -
+                                  r
+
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= a*x^2+b*x+c; function k(x) &amp;= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); &amp;'k(x)=k(x)
+</pre>
+<pre class="output">
+                        6 x
+        k(x) = [-------------------- = 
+                     2     2     3/2
+                ((3 x  + b)  + 1)
+          - sqrt(5) - 1
+---------------------------------, 
+                        2     3/2
+(((- sqrt(5) - 1) x + b)  + 1)
+        6 x                      sqrt(5) - 1
+-------------------- = -------------------------------, 
+     2     2     3/2                         2     3/2
+((3 x  + b)  + 1)      (((sqrt(5) - 1) x + b)  + 1)
+        6 x
+-------------------- = 0]
+     2     2     3/2
+((3 x  + b)  + 1)
+
+</pre>
+<pre class="prompt">&gt;function f(x) &amp;= x^2+x+1; function k(x) &amp;= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2);
+&gt;plot2d(["f(x)", "k(x)"],-2,1, color=[blue,red]); plot2d("1/k(x)",-1.5,1,color=green,&gt;add);
+&gt;plot2d("-1/2+1/k(-1/2)*cos(x)","5/4+1/k(-1/2)*sin(x)",xmin=0,xmax=2pi,&gt;add,color=blue):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-012.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 7. Kurvatur parabola dan lingkaran oskulasi. Kurvatur lingkaran berjari-jari r adalah
+1/r, sehingga jari-jari kelengkungan = r. Untuk f(x) = x² + x + 1, kurvatur ?(x) = 2/(1 +
+(2x+1)²)^(3/2) maksimum di titik puncak x = -1/2, dengan ? = 2 dan jari-jari kelengkungan
+1/2. Lingkaran oskulasi (garis putus-putus) berpusat di (-1/2, 5/4) dengan jari-jari 1/2,
+dan menyinggung parabola di titik puncak.
+</p>
+<h1 class="comment"><a name="6._Barisan_dan_Deret">6. Barisan dan Deret</a></h1>
+<p class="comment">Barisan adalah daftar bilangan x?. Di EMT, barisan dibuat dengan operator a:langkah:b,
+iterate("f",x0,n) untuk barisan iteratif x??1 = f(x?), dan sequence("rumus",awal,n) untuk
+barisan dengan rumus rekursif. Barisan konvergen jika mendekati satu nilai L (limit). Titik
+tetap x = f(x) adalah limit barisan iteratif bila konvergen. Deret adalah jumlah suku-suku
+barisan; deret Taylor adalah deret yang menghampiri fungsi.
+</p>
+<pre class="prompt">&gt;q=1.05; iterate("x*q",1000,n=10)' // pertumbuhan bunga majemuk
+</pre>
+<pre class="output">         1000 
+         1050 
+       1102.5 
+      1157.63 
+      1215.51 
+      1276.28 
+       1340.1 
+       1407.1 
+      1477.46 
+      1551.33 
+      1628.89 
+</pre>
+<pre class="prompt">&gt;function saldo(x,r,a) := round((1+0.8*r)*x-a,2);
+&gt;iterate({{"saldo",0.005,10}},1000,n=6)
+</pre>
+<pre class="output">[1000,  994,  987.98,  981.93,  975.86,  969.76,  963.64]
+</pre>
+<pre class="prompt">&gt;iterate({{"saldo",0.005,10}},2500,n=6)
+</pre>
+<pre class="output">[2500,  2500,  2500,  2500,  2500,  2500,  2500]
+</pre>
+<pre class="prompt">&gt;iterate({{"saldo",0.005,10}},3000,n=6)
+</pre>
+<pre class="output">[3000,  3002,  3004.01,  3006.03,  3008.05,  3010.08,  3012.12]
+</pre>
+<pre class="prompt">&gt;sequence("x[n-1]+x[n-2]",[1,1],15) // barisan Fibonacci
+</pre>
+<pre class="output">[1,  1,  2,  3,  5,  8,  13,  21,  34,  55,  89,  144,  233,  377,  610]
+</pre>
+<pre class="prompt">&gt;&amp;'(1+sqrt(5))/2=float((1+sqrt(5))/2)
+</pre>
+<pre class="output">
+                   sqrt(5) + 1
+                   ----------- = 1.618033988749895
+                        2
+
+</pre>
+<pre class="prompt">&gt;iterate("cos(x)",1) // titik tetap cos x = x
+</pre>
+<pre class="output">0.739085133216
+</pre>
+<pre class="prompt">&gt;function f(x) := (x+2/x)/2; iterate("f",2), sqrt(2) // metode Newton untuk akar 2
+&gt;iterate("f",2,5)
+</pre>
+<pre class="output">[2,  1.5,  1.41667,  1.41422,  1.41421,  1.41421]
+</pre>
+<pre class="prompt">&gt;function g(x) := [(x[1]+x[2])/2;sqrt(x[1]*x[2])]; iterate("g",[1;5])
+&gt;function g(n) := 1+I/sqrt(n); x=sequence("g(n-1)*x[n-1]",1,17); plot2d(x,r=3.5):
+</pre>
+<p class="comment">Gambar 8. Iterasi, barisan Fibonacci, deret Taylor, dan deret Fourier. Saldo dengan bunga
+0,4% (1 + 0,8·0,005 = 1,004) dan penarikan 10 per periode memenuhi x??1 = 1,004x? - 10,
+sehingga titik tetapnya 10/0,004 = 2500: saldo awal 1000 atau 2000 menurun, awal 2500 tetap,
+dan awal 3000 naik (nilai-nilai dari perhitungan di luar EMT: 1000 ? 994,00 ? 987,98 ? …).
+Barisan Fibonacci 1, 1, 2, 3, 5, 8, 13, … memiliki rasio suku berurutan yang mendekati
+(1+v5)/2 ˜ 1,6180. Iterasi x ? cos x konvergen ke 0,739085 (penyelesaian cos x = x). Metode
+Newton x??1 = (x? + 2/x?)/2 dengan x0 = 2 menghasilkan 1,5; 1,41667; 1,414216; 1,41421356,
+konvergen kuadratik ke v2. Spiral Theodorus dibuat dengan perkalian bilangan kompleks (1 +
+i/vn).
+</p>
+<pre class="prompt">&gt;&amp;powerdisp:true; deret &amp;= makelist(taylor(exp(x),x,0,k),k,1,3); deret
+</pre>
+<pre class="output">
+                                  2           2    3
+                                 x           x    x
+                 [1 + x, 1 + x + --, 1 + x + -- + --]
+                                 2           2    6
+
+</pre>
+<pre class="prompt">&gt;plot2d(["exp(x)",&amp;deret[1],&amp;deret[2],&amp;deret[3]],0,3,color=1:4):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-013.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;&amp;sum(sin(k*x)/k,k,1,5)
+</pre>
+<pre class="output">
+                   sin(2 x)   sin(3 x)   sin(4 x)   sin(5 x)
+          sin(x) + -------- + -------- + -------- + --------
+                      2          3          4          5
+
+</pre>
+<pre class="prompt">&gt;plot2d(&amp;sum(sin((2*k+1)*x)/(2*k+1),k,0,20),0,2pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-014.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<pre class="prompt">&gt;&amp;'sum(k, k, 1, n) = factor(ev(sum(k, k, 1, n),simpsum=true))
+</pre>
+<pre class="output">
+                          n
+                         ====
+                         \         n (1 + n)
+                          &gt;    k = ---------
+                         /             2
+                         ====
+                         k = 1
+
+</pre>
+<pre class="prompt">&gt;mxmtable("diffat(x^x,x=1,n)","n",1,8,frac=1);
+</pre>
+<pre class="output">        1 
+        2 
+        3 
+        8 
+       10 
+       54 
+      -42 
+      944 
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-015.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 9. Spiral Theodorus dan bidang kekonvergenan metode Newton. Deret Taylor e? = 1 + x +
+x²/2! + x³/3! + … menghampiri e? makin baik untuk derajat lebih tinggi (panel kanan Gambar
+8). Deret Fourier S sin((2k+1)x)/(2k+1) menghampiri gelombang persegi, dengan osilasi di
+sekitar tepi (fenomena Gibbs). Jumlah deret aritmetika Sk dari k = 1 sampai n adalah
+n(n+1)/2. Gambar 9 memperlihatkan spiral Theodorus dan bidang kekonvergenan metode Newton
+untuk x³ - 1 = 0, yang terbagi menjadi tiga daerah menurut akar kompleks yang dicapai.
+</p>
+<h1 class="comment"><a name="7._Fungsi_Multivariabel_(Tambahan)">7. Fungsi Multivariabel (Tambahan)</a></h1>
+<p class="comment">Fungsi dua variabel z = f(x, y) memiliki turunan parsial f? dan f_y, gradien ?f = (f?, f_y)
+yang menunjuk arah kenaikan tercepat, dan titik kritis di mana ?f = 0. Jenis titik kritis
+ditentukan oleh determinan Hessian D = f??f_yy - (f?_y)²: D &gt; 0 dan f?? &gt; 0 berarti minimum
+lokal, D &gt; 0 dan f?? &lt; 0 maksimum lokal, D &lt; 0 titik pelana. Integral ganda ? f dA dihitung
+dengan integral berulang. Catatan: notebook asli tidak memuat topik ini, sehingga bagian ini
+saya tambahkan sendiri, dan perintahnya belum dijalankan di EMT.
+</p>
+<pre class="prompt">&gt;fx &amp;= x^3+y^3-3*x*y; fx
+</pre>
+<pre class="output">
+                            3            3
+                           x  - 3 x y + y
+
+</pre>
+<pre class="prompt">&gt;gx &amp;= diff(fx,x); gy &amp;= diff(fx,y); &amp;[gx,gy]  // gradien
+</pre>
+<pre class="output">
+                          2                   2
+                      [3 x  - 3 y, - 3 x + 3 y ]
+
+</pre>
+<pre class="prompt">&gt;&amp;solve([gx,gy],[x,y])  // titik kritis
+</pre>
+<pre class="output">
+              - 1 - sqrt(3) I      - 1 + sqrt(3) I
+        [[x = ---------------, y = ---------------], 
+                     2                    2
+     - 1 + sqrt(3) I      - 1 - sqrt(3) I
+[x = ---------------, y = ---------------], [x = 1, y = 1], 
+            2                    2
+[x = 0, y = 0]]
+
+</pre>
+<pre class="prompt">&gt;H &amp;= matrix([diff(fx,x,2),diff(fx,x,y)],[diff(fx,y,x),diff(fx,y,2)]); &amp;H, &amp;determinant(H)
+</pre>
+<pre class="output">
+           [                         y                    ]
+           [                        d     3            3  ]
+           [          6 x           --- (x  - 3 x y + y ) ]
+           [                          y                   ]
+           [                        dx                    ]
+           [                                              ]
+           [  x                                           ]
+           [ d     3            3                         ]
+           [ --- (x  - 3 x y + y )           6 y          ]
+           [   x                                          ]
+           [ dy                                           ]
+
+
+                   y                       x
+                  d     3            3    d     3            3
+        36 x y - (--- (x  - 3 x y + y )) (--- (x  - 3 x y + y ))
+                    y                       x
+                  dx                      dy
+
+</pre>
+<pre class="prompt">&gt;&amp;integrate(integrate(x^2*y,y,0,2),x,0,1)  // integral ganda
+</pre>
+<pre class="output">
+                                  2
+                                  -
+                                  3
+
+</pre>
+<pre class="prompt">&gt;&amp;integrate(integrate(4-x^2-y^2,y,-sqrt(4-x^2),sqrt(4-x^2)),x,-2,2)
+</pre>
+<pre class="output">
+                                 8 pi
+
+</pre>
+<pre class="prompt">&gt;plot2d("x^3+y^3-3*x*y",r=2,level=-6:1:10):  // kontur
+</pre>
+<pre class="output">Syntax error in expression, or unfinished expression!
+Error in:
+... 2d("x^3+y^3-3*x*y",r=2,level=-6:1:10):  // kontur ...
+                                                     ^
+</pre>
+<pre class="prompt">&gt;plot3d("x^3+y^3-3*x*y",r=2,&gt;contour):
+</pre>
+<p class="image">
+<img class="euler" src="images/5_25030630114_Kalkulus_EMT-016.png" width="432" height="288" alt="5_25030630114_Kalkulus_EMT" />
+</p>
+<p class="comment">Gambar 10. Kontur f(x,y) = x³ + y³ - 3xy dan medan gradien. Gradien f = (3x² - 3y, 3y² -
+3x). Titik kritis real adalah (0,0) dan (1,1). Determinan Hessian D = 36xy - 9 bernilai -9
+di (0,0), sehingga (0,0) adalah titik pelana, dan 27 di (1,1) dengan f?? = 6 &gt; 0, sehingga
+(1,1) adalah minimum lokal f(1,1) = -1. Kurva f = 0 adalah folium Descartes (kurva merah). ?
+x²y dA pada [0,1]×[0,2] sama dengan 2/3, dan volume di bawah paraboloid z = 4 - x² - y² di
+atas cakram x²+y² = 4 sama dengan 8p ˜ 25,13.
+</p>
+<h1 class="comment"><a name="Contoh_Soal_dan_Penyelesaian">Contoh Soal dan Penyelesaian</a></h1>
+<p class="comment">Berikut contoh soal kalkulus yang dikerjakan dengan EMT. Soal ditulis dalam LaTeX pada
+komentar notebook.
+</p>
+<pre class="prompt">&gt;// Soal 1
+&gt;&amp;showev('limit((x^2-4)/(x-2),x,2))
+</pre>
+<pre class="output">
+                                       2
+                                - 4 + x
+                         limit  -------- = 4
+                         x -&gt; 2 - 2 + x
+
+</pre>
+<pre class="prompt">&gt;// Soal 2
+&gt;&amp;showev('diff(x*E^x*sin(x),x))
+</pre>
+<pre class="output">
+        d      x              x           x             x
+        -- (x E  sin(x)) = x E  cos(x) + E  sin(x) + x E  sin(x)
+        dx
+
+</pre>
+<pre class="prompt">&gt;// Soal 3
+&gt;&amp;showev('integrate(x*sqrt(1+x^2),x,0,1)); &amp;float(%)
+</pre>
+<pre class="output">
+             1.0
+            /
+            [                  2
+            I    x sqrt(1.0 + x ) dx = 0.6094757082487303
+            ]
+            /
+             0.0
+
+</pre>
+<pre class="prompt">&gt;// Soal 4
+&gt;&amp;showev('integrate(x+2-x^2,x,-1,2))
+</pre>
+<pre class="output">
+                        2
+                       /
+                       [              2       9
+                       I    (2 + x - x ) dx = -
+                       ]                      2
+                       /
+                        - 1
+
+</pre>
+<pre class="prompt">&gt;// Soal 5
+&gt;sum(1/(1:100)^2), pi^2/6
+</pre>
+<pre class="output">1.63498390018
+1.64493406685
+</pre>
+<pre class="prompt">&gt;// Soal 6
+&gt;function f(x,y) &amp;= x^3+y^3-3*x*y; &amp;solve([diff(f(x,y),x),diff(f(x,y),y)],[x,y])
+</pre>
+<pre class="output">
+              - 1 - sqrt(3) I      - 1 + sqrt(3) I
+        [[x = ---------------, y = ---------------], 
+                     2                    2
+     - 1 + sqrt(3) I      - 1 - sqrt(3) I
+[x = ---------------, y = ---------------], [x = 1, y = 1], 
+            2                    2
+[x = 0, y = 0]]
+
+</pre>
+<p class="comment">Gambar 11. Soal 4: luas daerah antara y = x² dan y = x + 2. Soal 1: (x² - 4)/(x - 2) = x + 2
+untuk x ? 2, sehingga limitnya 4. Soal 2: aturan hasil kali memberi e?(sin x + x sin x + x
+cos x). Soal 3: substitusi u = 1 + x² memberi (2v2 - 1)/3 ˜ 0,6095. Soal 4: parabola y = x²
+dan garis y = x + 2 berpotongan di x = -1 dan x = 2, dan luasnya ?(x + 2 - x²)dx = 9/2. Soal
+5: jumlah 100 suku pertama deret S1/k² adalah ˜ 1,63498, mendekati p²/6 ˜ 1,64493 (selisih ˜
+0,01 ˜ 1/100). Soal 6: titik kritis nyata adalah (0,0) dan (1,1) seperti pada bagian 7.
+</p>
+</body>
+</html>

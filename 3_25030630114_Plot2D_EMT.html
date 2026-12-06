@@ -1,0 +1,632 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+<title>Menggambar Grafik 2D dengan EMT</title>
+<style type="text/css">
+body { width : 700px; font-family: arial, sans-serif; font-size: 10pt; margin: 20px; margin-left: auto; margin-right: auto; }
+pre { font-family : "Courier New", monospace; background: #EEE; padding: 10px; margin-left: 15%; }
+pre.output { color: #000; background:none; margin-left: 5%; }
+pre.udf { color : #006; margin-left: 0; }
+pre.prompt { color : #700; margin-left: 0; }
+pre.comment { color : #040; background: none; margin-left: 7%; }
+p.comment { color : #040; margin-left: 5%; margin-right: 5%; }
+p.indentedcomment { color : #040; margin-left: 10%; }
+h1.title { font-family : arial, sans-serif; text-align : right; font-size : 24pt; padding-bottom: 5pt; }
+h1.comment, h1.comment a { font-family : arial, sans-serif; text-align : right; font-size : 16pt; color : #000; }
+h1.comment, h2.comment a { font-family : arial, sans-serif; text-align : right; font-size : 12pt; color : #000; }
+h1.title, h1.comment, h2.comment { border-bottom: 2px solid #e9b06e; }
+ul.comment { font-family : arial, sans-serif; font-size : 10pt; color : #040; margin-left: 10%; margin-right: 10%; padding-left:0; }
+img.euler { }
+p.image { text-align:center; margin-left:50px; }
+a:link { color:#448; font-weight:bolder; text-decoration:none; }
+a:visited { color:#446; font-weight:bolder; text-decoration:none; }
+</style>
+</head>
+
+<body>
+<h1 class="title">Menggambar Grafik 2D dengan EMT</h1>
+<p class="comment">fungsi plot2d(). Tekan ENTER pada setiap baris perintah (diawali tanda &gt;) untuk melihat
+hasilnya.
+</p>
+<h1 class="comment"><a name="Pengantar:_Fungsi_plot2d()">Pengantar: Fungsi plot2d()</a></h1>
+<p class="comment">EMT menyediakan fungsi plot2d() untuk menggambar kurva dan grafik dua dimensi (2D). Fungsi
+ini dapat menggambar ekspresi dalam x, nama fungsi, kurva parametrik, vektor nilai x-y, awan
+titik, kurva implisit (dengan tingkat atau daerah tingkat), dan fungsi kompleks. Gaya gambar
+mencakup berbagai gaya garis dan titik, diagram batang, serta daerah yang diarsir.
+</p>
+<p class="comment">Agar gambar muncul di jendela notebook, akhiri perintah plot2d() dengan titik dua (:). Cara
+lain adalah mengakhiri perintah dengan titik koma (;) lalu memakai insimg(). Jika jendela
+grafik tertutup, tekan TAB untuk menampilkannya. Perintah reset() mengembalikan semua
+pengaturan gambar ke nilai bawaan.
+</p>
+<p class="comment">Parameter penting: a,b (rentang x, bawaan -2 sampai 2); c,d (rentang y, bawaan menyesuaikan
+nilai fungsi); r (jari-jari di sekitar pusat); cx,cy (pusat gambar); grid (gaya grid 0–10);
+color, style, thickness (warna, gaya, tebal garis); &gt;add (menambah gambar pada gambar
+sebelumnya); &gt;points, &gt;filled, &gt;square, &gt;user.
+</p>
+<h1 class="comment"><a name="1._Grafik_Fungsi_Satu_Variabel_dalam_Bentuk_Ekspresi_Langsung">1. Grafik Fungsi Satu Variabel dalam Bentuk Ekspresi Langsung</a></h1>
+<p class="comment">Ekspresi dalam x yang ditulis sebagai string, misalnya "4*x^2", langsung dapat digambar.
+Tanpa rentang, EMT memakai x dari -2 sampai 2 dan menyesuaikan rentang y. Rentang dapat
+diatur dengan menambahkan a, b (dan c, d) setelah ekspresi, atau dengan parameter bernama
+xmin, xmax. Jika fungsi tidak terdefinisi di sebagian rentang (misalnya x^x atau log(x)
+untuk x = 0), plot2d() mulai menggambar pada bagian yang terdefinisi.
+</p>
+<pre class="prompt">&gt;plot2d("x^2"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-001.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("x^3-x",-1,2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-002.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("sin(x)",-2*pi,2*pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-003.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("cos(x)","sin(3*x)",xmin=0,xmax=2pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-004.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 1. Empat grafik ekspresi langsung. Panel pertama adalah parabola y = x² pada rentang
+bawaan. Panel kedua menunjukkan y = x³ - x pada [-1, 2] dengan akar -1, 0, 1. Panel ketiga
+adalah satu setengah periode sinus pada [-2p, 2p]. Panel keempat memakai dua ekspresi
+sekaligus sebagai kurva parametrik (cos x, sin 3x), yang berbentuk kurva Lissajous.
+</p>
+<h1 class="comment"><a name="2._Grafik_Fungsi_yang_Rumusnya_Disimpan_dalam_Variabel_Ekspresi">2. Grafik Fungsi yang Rumusnya Disimpan dalam Variabel Ekspresi</a></h1>
+<p class="comment">Rumus dapat disimpan dalam variabel, baik sebagai string numerik (expr := "...") maupun
+ekspresi simbolik (expr &amp;= ...). Setelah itu cukup tulis nama variabelnya di plot2d().
+Ekspresi simbolik dapat diturunkan oleh Maxima dan hasilnya langsung digambar dengan tanda
+&amp;.
+</p>
+<pre class="prompt">&gt;a:=5.6; expr &amp;= exp(-a*x^2)/a;
+&gt;plot2d(expr,r=1,thickness=2);
+&gt;plot2d(&amp;diff(expr,x),&gt;add,style="--",color=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-005.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 2. Fungsi f(x)=e^(-ax²)/a dan turunannya. Kurva berbentuk lonceng dengan puncak di x
+= 0 bernilai 1/a. Turunannya (garis putus-putus merah) positif di kiri nol dan negatif di
+kanan nol, serta bernilai nol di titik puncak, sesuai teori bahwa f'(x) = 0 di titik
+ekstrem.
+</p>
+<h1 class="comment"><a name="3._Grafik_Fungsi_yang_Didefinisikan_sebagai_Fungsi_Numerik">3. Grafik Fungsi yang Didefinisikan sebagai Fungsi Numerik</a></h1>
+<p class="comment">Fungsi numerik didefinisikan dengan function f(x) := ... dan dipanggil dengan nama dalam
+tanda kutip, "f". Parameter tambahan selain x dikirim sebagai parameter titik koma (misalnya
+"f",0,1;0.3) atau dengan koleksi panggilan {{"f",0.2}}.
+</p>
+<pre class="prompt">&gt;function f(x,a) := x^2/a+a*x^2-x;
+&gt;a=0.3; plot2d("f",0,1;a):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-006.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("f",0,1;0.4):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-007.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d({{"f",0.2}},0,1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-008.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;function f(x) := x^3-x; plot2d("f",r=1):
+</pre>
+<p class="comment">Gambar 3. Fungsi numerik dengan parameter a berbeda. Panel kiri memperlihatkan keluarga
+parabola yang melalui titik asal untuk beberapa nilai a. Makin kecil a, koefisien x² (yaitu
+1/a + a) makin besar sehingga kurva makin curam. Panel kanan menunjukkan f(x) = x³ - x
+dengan r = 1 (daerah gambar sekitar pusat).
+</p>
+<h1 class="comment"><a name="4._Grafik_Fungsi_yang_Didefinisikan_sebagai_Fungsi_Simbolik">4. Grafik Fungsi yang Didefinisikan sebagai Fungsi Simbolik</a></h1>
+<p class="comment">Fungsi simbolik didefinisikan dengan function f(x) &amp;= ... sehingga dapat dipakai di Maxima
+dan EMT. Pada plot2d() cukup ditulis namanya tanpa tanda kutip, dan turunannya dapat
+digambar dengan &amp;diff(f(x),x).
+</p>
+<pre class="prompt">&gt;function f(x) &amp;= diff(x^x,x)
+</pre>
+<pre class="output">
+                            x
+                           x  (log(x) + 1)
+
+</pre>
+<pre class="prompt">&gt;plot2d(f,0,2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-009.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;function f(x) &amp;= x^x;
+&gt;plot2d(f,r=1,cx=1,cy=1,color=blue,thickness=2);
+&gt;plot2d(&amp;diff(f(x),x),&gt;add,color=red,style="-.-"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-010.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;expr &amp;= sin(x)*exp(-x); plot2d(expr,0,3pi):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-011.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 4. x^x beserta turunannya, dan osilasi teredam. Panel kiri menunjukkan f(x) = x^x dan
+turunannya x^x(ln x + 1). Turunan bernilai nol di x = 1/e ˜ 0,368, yang merupakan titik
+minimum f. Panel kanan adalah osilasi teredam e^(-x) sin x yang amplitudonya mengecil secara
+eksponensial.
+</p>
+<h1 class="comment"><a name="5._Menggambar_Beberapa_Kurva_Sekaligus">5. Menggambar Beberapa Kurva Sekaligus</a></h1>
+<p class="comment">Beberapa kurva dapat digambar dengan satu perintah plot2d() melalui (a) vektor ekspresi
+["sin(x)","cos(x)"], (b) matriks nilai x dan y dengan satu kurva per baris, atau (c)
+ekspresi yang menghasilkan matriks karena memuat vektor kolom, misalnya "x^n" dengan
+n=(1:10)'. Warna, gaya, dan tebal dapat diberikan sebagai vektor.
+</p>
+<pre class="prompt">&gt;plot2d(["sin(x)","cos(x)"],0,2pi,color=4:5):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-012.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;n=(1:10)'; plot2d("x^n",0,1,color=1:10):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-013.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;x=linspace(0,1,200); y=x^(1:10)'; plot2d(x,y,color=1:10):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-014.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 5. Beberapa kurva dalam satu perintah. Panel kiri menampilkan sinus dan kosinus
+dengan dua warna berbeda. Panel kanan menampilkan x¹ sampai x¹° pada [0, 1]; semuanya
+melalui (0, 0) dan (1, 1), dan makin besar pangkatnya kurva makin mendekati sumbu x sebelum
+naik tajam di dekat x = 1.
+</p>
+<h1 class="comment"><a name="6._Menggambar_Beberapa_Kurva_dalam_Satu_Bidang_Koordinat">6. Menggambar Beberapa Kurva dalam Satu Bidang Koordinat</a></h1>
+<p class="comment">Cara yang paling umum adalah memanggil plot2d() beberapa kali, dengan panggilan kedua dan
+seterusnya memakai &gt;add sehingga memakai rentang gambar pertama. Titik dapat ditambahkan
+dengan &gt;points, dan teks dengan label(). Titik potong dua kurva dicari dengan solve().
+</p>
+<pre class="prompt">&gt;plot2d(["cos(x)","x"],r=1.1,cx=0.5,cy=0.5,color=[black,blue],style=["-","."],grid=1);
+&gt;x0=solve("cos(x)-x",1); plot2d(x0,x0,&gt;points,&gt;add,title="Intersection Demo"); label("cos(x) = x",x0,x0,pos="cl",offset=20):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-015.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("sinc(x)",0,4pi,color=green,thickness=2);
+&gt;plot2d(&amp;taylor(sin(x)/x,x,0,8),&gt;add,color=blue,style="--");
+&gt;plot2d(&amp;taylor(sin(x)/x,x,0,16),&gt;add,color=red,style="-.-");
+&gt;labelbox(["sinc","T8","T16"],styles=["-","--","-.-"],colors=[black,blue,red]):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-016.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 6. Titik potong cos x = x dan hampiran Taylor sinc(x). Kurva cos x dan garis y = x
+berpotongan di x ˜ 0,7391 (solusi persamaan cos x = x). Pada panel kanan, polinom Taylor
+derajat 8 hanya cocok dengan sinc(x) di dekat 0, sedangkan derajat 16 cocok sampai jauh
+lebih lebar; makin tinggi derajat, makin baik hampirannya.
+</p>
+<h1 class="comment"><a name="7._Label_Sumbu,_Label_Kurva,_dan_Keterangan_(Legend)">7. Label Sumbu, Label Kurva, dan Keterangan (Legend)</a></h1>
+<p class="comment">Judul dipasang dengan title="...", label sumbu dengan xl="..." dan yl="...", teks bebas
+dengan label("teks",x,y,pos="...") dengan posisi seperti lc (lower center) atau cl (center
+left). Keterangan kurva dibuat dengan labelbox() yang menerima vektor nama, gaya, dan warna;
+textbox() menulis kotak teks, dan rumus LaTeX dapat dipakai lewat latex("...") bila LaTeX
+terpasang. String Unicode memakai u"..." dengan entitas HTML seperti →.
+</p>
+<pre class="prompt">&gt;expr := "log(x)/x"; plot2d(expr,0.5,5,title="y="+expr,xl="x",yl="y"); label("(1,0)",1,0); label("Max",E,expr(E),pos="lc"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-017.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;function f(x) &amp;= x^2*exp(-x^2); plot2d(&amp;f(x),a=-3,b=3,c=-1,d=1);
+&gt;plot2d(&amp;diff(f(x),x),&gt;add,color=blue,style="--");
+&gt;labelbox(["function","derivative"],styles=["-","--"],colors=[black,blue],w=0.4):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-018.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("x^3-x",title=u"x &amp;rarr; x&amp;sup3; - x"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-019.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 7. Judul, label sumbu, label titik, dan labelbox. Panel kiri memperlihatkan y = ln x
+/ x dengan maksimum di x = e (nilai 1/e) dan titik (1, 0) diberi label. Panel kanan memakai
+kotak keterangan untuk membedakan fungsi (garis hitam) dan turunannya (garis putus-putus
+biru).
+</p>
+<h1 class="comment"><a name="8._Ukuran_Gambar,_Format_(Style),_dan_Warna_Kurva">8. Ukuran Gambar, Format (Style), dan Warna Kurva</a></h1>
+<p class="comment">Rasio panjang dan lebar diatur dengan aspect(r) dan dikembalikan dengan aspect() atau
+reset(). Gaya garis dipilih dengan style="-", "--", "-.", ".", ".-.", "-.-"; ketebalan
+dengan thickness; warna dengan indeks 0–15, konstanta seperti red, blue, green, gray,
+orange, atau rgb(r,g,b) dengan r, g, b di [0,1]. Gaya grid dipilih dengan grid=0 sampai 10
+(0 tanpa grid dan bingkai, 1 sumbu x-y, 2 bawaan, 6 hanya sumbu, dan seterusnya). Perintah
+figure(n,m) membagi jendela menjadi n×m gambar, dan figure(0) mengembalikannya.
+</p>
+<pre class="prompt">&gt;plot2d("exp(-x^2)",r=2,color=red,thickness=3,style="--"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-020.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;aspect(2); plot2d(["sin(x)","cos(x)"],0,2pi):  aspect();
+</pre>
+<pre class="output">The : allows only real arguments!
+Error in:
+... (2); plot2d(["sin(x)","cos(x)"],0,2pi):  aspect(); ...
+                                                     ^
+</pre>
+<pre class="prompt">&gt;aspect(2); columnsplot(ones(1,16),lab=0:15,grid=0,color=0:15):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-021.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;figure(3,3); for k=1:9; figure(k); plot2d("x^3-x",-2,1,grid=k); end; figure(0):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-022.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 8. Gaya garis, rasio gambar, palet warna, dan grid. Panel pertama memakai garis merah
+putus-putus tebal. Panel kedua mengubah rasio gambar. Panel ketiga menunjukkan 16 warna
+bawaan EMT. Panel keempat memakai gaya grid bawaan; pada EMT gaya grid 1 sampai 10
+menghasilkan tampilan sumbu dan pembagian skala yang berbeda-beda.
+</p>
+<h1 class="comment"><a name="9._Menggambar_Sekumpulan_Kurva_dengan_Satu_Perintah_plot2d">9. Menggambar Sekumpulan Kurva dengan Satu Perintah plot2d</a></h1>
+<p class="comment">Dengan bahasa matriks, satu perintah dapat menggambar banyak kurva. Contohnya polinom
+Bernstein B_i(x) = C(n,i) x^i (1-x)^(n-i). Dengan k = (0:n)' sebagai vektor kolom dan x
+sebagai vektor baris, y=bin(n,k)*x^k*(1-x)^(n-k) adalah matriks yang tiap barisnya satu
+polinom. Warna per baris dapat dibuat dengan getspectral(). Alternatif lain adalah
+makelist() Maxima dan mxm2str().
+</p>
+<pre class="prompt">&gt;x=linspace(0,1,500); n=10; k=(0:n)';
+&gt;y=bin(n,k)*x^k*(1-x)^(n-k); plot2d(x,y):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-023.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;v &amp;= makelist(binomial(10,i)*x^i*(1-x)^(10-i),i,0,10); plot2d(mxm2str(v),0,1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-024.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;x=linspace(0,1,200); y=x^(1:10)'; plot2d(x,y,color=getspectral((1:10)/10)):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-025.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 9. Polinom Bernstein dan sekumpulan pangkat x^k. Sebelas polinom Bernstein derajat 10
+masing-masing berbentuk lonceng dengan puncak yang bergeser dari x = 0 sampai x = 1, dan
+jumlahnya di setiap titik sama dengan 1. Panel kanan menunjukkan kurva x^k dengan gradasi
+warna.
+</p>
+<h1 class="comment"><a name="10._Gambar_Kurva_yang_Bersifat_Interaktif">10. Gambar Kurva yang Bersifat Interaktif</a></h1>
+<p class="comment">Dengan parameter &gt;user, pengguna dapat memperbesar atau memperkecil gambar dengan tombol +
+atau -, menggeser dengan tombol panah, memilih jendela dengan mouse, mengembalikan tampilan
+dengan spasi, dan keluar dengan ENTER. Fungsi dragpoints() memungkinkan titik diseret dengan
+mouse, sedangkan dragvalues() menampilkan penggeser (slider) untuk mengubah nilai parameter.
+Bagian ini harus dijalankan langsung di EMT karena bersifat interaktif; gambar di samping
+hanya menunjukkan tiga kondisi dari contoh polinom Taylor kosinus.
+</p>
+<pre class="prompt">&gt;plot2d({{"x^3-a*x",a=1}},&gt;user,title="Press any key!"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-026.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("exp(x)*sin(x)",user=true,title="+/- or cursor keys (return to exit)"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-027.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;function plotf([a,b]) := plot2d("exp(a*x)*cos(2pi*b*x)",0,2pi;a,b);
+&gt;dragvalues("plotf",["a","b"],[-1,2],[[-2,2];[1,10]],heading="Drag these values:",hcolor=black):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-028.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 10. Hampiran Taylor cos x derajat 2, 6, dan 12. Semakin tinggi derajat polinom Taylor
+(biru), semakin lebar interval tempat polinom tersebut berimpit dengan cos x (hitam). Dengan
+dragvalues() Anda menggeser n dari 0 sampai 20 dan melihat perubahan ini secara langsung.
+</p>
+<h1 class="comment"><a name="11._Grafik_Fungsi_Parametrik">11. Grafik Fungsi Parametrik</a></h1>
+<p class="comment">Kurva parametrik (x(t), y(t)) digambar dengan memberikan vektor x dan y yang dihitung dari
+parameter t (misalnya t=linspace(0,2pi,1000)), atau dengan dua ekspresi dalam x dan rentang
+xmin, xmax. Contoh: spiral ?(t) = t(cos 2pt, sin 2pt), spiral e^(-t), kurva polar r(t) = 1 +
+sin(3t)/2 dengan (x, y) = (r cos t, r sin t), dan kurva Lissajous.
+</p>
+<pre class="prompt">&gt;t=linspace(0,1,1000); plot2d(t*cos(2*pi*t),t*sin(2*pi*t),r=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-029.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("x*cos(2*pi*x)","x*sin(2*pi*x)",xmin=0,xmax=1,r=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-030.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,1,1000); r=exp(-t); plot2d(r*cos(2pi*t),r*sin(2pi*t),r=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-031.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,1000); r=1+sin(3*t)/2; plot2d(r*cos(t),r*sin(t),&gt;filled,fillcolor=red,style="/",r=1.5):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-032.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,1000); plot2d(cos(3*t),sin(4*t)):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-033.png" width="448" height="224" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 11. Spiral, kurva polar bertiga daun, dan kurva Lissajous. Spiral Archimedes t(cos
+2pt, sin 2pt) menjauh dari pusat secara linear, sedangkan spiral e^(-t) mendekati pusat.
+Kurva r = 1 + sin(3t)/2 berbentuk tiga cuping karena frekuensi 3, dan Lissajous (cos 3t, sin
+4t) menutup setelah t menempuh 2p karena rasio frekuensi 3:4.
+</p>
+<h1 class="comment"><a name="12._Grafik_Fungsi_Implisit">12. Grafik Fungsi Implisit</a></h1>
+<p class="comment">Kurva implisit f(x,y) = c digambar dengan plot2d("f(x,y)",level=c). Parameter level dapat
+berupa satu nilai atau vektor, n mengatur kehalusan, dan &gt;hue memberi warna latar sesuai
+nilai fungsi. Jika level berupa matriks 2×m (baris pertama batas bawah, baris kedua batas
+atas), maka daerah a = f(x,y) = b diarsir. Contoh: kurva x² + y² - xy - x = 0 (elips), 2x² +
+xy + 3y4 + y = 0, daerah -2 = (x²+y²-1)³ - x²y³ = 0 (bentuk hati), dan kurva tingkat x³ -
+y².
+</p>
+<pre class="prompt">&gt;aspect(1.5); plot2d("x^2+y^2-x*y-x",r=1.5,level=0,contourcolor=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-034.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;expr := "2*x^2+x*y+3*y^4+y"; plot2d(expr,level=0):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-035.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d(expr,level=0:0.5:20,&gt;hue,contourcolor=white,n=200):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-036.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3,style="#",color=red,&lt;outline,level=[-2;0],n=100):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-037.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("x^3-y^2",&gt;contour,&gt;hue,&gt;spectral):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-038.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("x^3-x*y+x^2*y^2",r=6,level=1,n=100):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-039.png" width="432" height="288" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 12. Kurva dan daerah implisit. Persamaan x² + y² - xy - x = 0 menghasilkan elips yang
+miring. Kurva 2x² + xy + 3y4 + y = 0 melingkupi dua bagian. Daerah -2 = (x²+y²-1)³ - x²y³ =
+0 berbentuk hati. Garis-garis tingkat x³ - y² = c memperlihatkan keluarga kurva dengan c
+berbeda; untuk c = 0 kurva berupa kurva berujung runcing (cusp) di titik asal.
+</p>
+<h1 class="comment"><a name="13._Grafik_Fungsi_Kompleks">13. Grafik Fungsi Kompleks</a></h1>
+<p class="comment">Larik bilangan kompleks digambar sebagai kurva pada bidang kompleks dengan sumbu real dan
+imajiner. Matriks bilangan kompleks digambar sebagai grid pada bidang kompleks; cgrid
+mengatur banyak garis grid yang tampak. Contohnya bayangan cakram satuan z = r e^(ia) di
+bawah fungsi eksponensial exp(z), dan kurva ?(t) = e^(it) + e^(4it).
+</p>
+<pre class="prompt">&gt;aspect(); r=linspace(0,1,50); a=linspace(0,2pi,80)'; z=r*exp(I*a); plot2d(z,a=-1.25,b=1.25,c=-1.25,d=1.25,cgrid=10):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-040.png" width="448" height="448" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;aspect(1.25); r=linspace(0,1,50); a=linspace(0,2pi,200)'; z=r*exp(I*a); plot2d(exp(z),cgrid=[40,10]):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-041.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,1000); plot2d(exp(I*t)+exp(4*I*t),r=2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-042.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 13. Peta eksponensial cakram satuan dan kurva e^(it)+e^(4it). Peta exp(z) membawa
+lingkaran |z| = r menjadi kurva tertutup mengitari titik 1 (karena e^(x+iy) = e^x e^(iy),
+modulusnya antara e?¹ dan e). Kurva kanan adalah penjumlahan dua gerak melingkar
+berfrekuensi 1 dan 4, sehingga terbentuk pola dengan empat lekukan ke dalam.
+</p>
+<h1 class="comment"><a name="14._Menggambar_Daerah_yang_Dibatasi_oleh_Beberapa_Kurva">14. Menggambar Daerah yang Dibatasi oleh Beberapa Kurva</a></h1>
+<p class="comment">Data x-y pada dasarnya adalah poligon, sehingga dapat diarsir dengan &gt;filled. Gaya arsir
+style="#", "/", "\\", atau "\\/" dan warna dengan fillcolor. Untuk daerah di antara dua
+kurva y = f(x) dan y = g(x), gabungkan titik kurva pertama dengan titik kurva kedua dalam
+urutan terbalik. Untuk daerah pertidaksamaan, pakai fungsi f(x,y) dan level=[bawah;atas];
+contoh himpunan A[k]·v = 3 dengan f(x,y)=max([x,y].A').
+</p>
+<pre class="prompt">&gt;x=linspace(0,1,100); plot2d(x|flipx(x),x^2|flipx(x),&gt;filled,style="/",fillcolor=lightblue):  // daerah y=x^2 dan y=x
+</pre>
+<pre class="output">Syntax error in expression, or unfinished expression!
+Error in:
+... /",fillcolor=lightblue):  // daerah y=x^2 dan y=x ...
+                                                     ^
+</pre>
+<pre class="prompt">&gt;A=[2,1;1,2;-1,0;0,-1]; function f(x,y) := max([x,y].A');
+&gt;plot2d("f",r=4,level=[0;3],color=green,n=111):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-043.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,1000); x=cos(3*t); y=sin(4*t); plot2d(x,y,&lt;grid,&lt;frame,&gt;filled):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-044.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("cos(x)","sin(x)^3",xmin=0,xmax=2pi,&gt;filled,style="/"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-045.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 14. Daerah yang dibatasi kurva. Panel pertama: daerah di antara y = x² dan y = x pada
+[0, 1], yang luasnya ?0¹ (x - x²) dx = 1/6. Panel kedua: himpunan semua titik yang memenuhi
+empat pertidaksamaan linear sekaligus (segi banyak cembung). Panel ketiga dan keempat: kurva
+tertutup parametrik yang diarsir dengan aturan lilitan (winding rule).
+</p>
+<h1 class="comment"><a name="15._Menggambar_Segi_Banyak">15. Menggambar Segi Banyak</a></h1>
+<p class="comment">Segi-n beraturan digambar sebagai kurva tertutup melalui n titik pada lingkaran satuan.
+Gunakan t=linspace(0,2pi,n+1) karena titik pertama dan terakhir sama, sehingga diperoleh n
+sisi. Perintah &gt;filled mengisi segi banyak, style mengatur arsir ("/" atau "#"), dan
+fillcolor mengatur warnanya. Catatan: pada notebook asli dipakai linspace(0,2pi,6) yang
+sebenarnya memberi lima sisi (segi lima), sedangkan segi enam memerlukan 7 titik.
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,4); plot2d(cos(t),sin(t),&gt;filled,style="/",fillcolor=yellow,r=1.2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-046.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,6); plot2d(cos(t),sin(t),&gt;filled,style="/",fillcolor=blue,r=1.2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-047.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,7); plot2d(cos(t),sin(t),&gt;filled,style="/",fillcolor=red,r=1.2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-048.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;t=linspace(0,2pi,8); plot2d(cos(t),sin(t),r=1,&gt;filled,style="/",fillcolor=green):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-049.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 15. Segitiga, segi lima, segi enam, dan segi tujuh beraturan. Makin banyak sisi,
+makin mirip lingkaran. Sudut pusat tiap sisi adalah 2p/n, sehingga segitiga 120°, segi lima
+72°, segi enam 60°, dan segi tujuh sekitar 51,4°.
+</p>
+<h1 class="comment"><a name="Tambahan_A:_Plot_Data_2D_dan_Regresi">Tambahan A: Plot Data 2D dan Regresi</a></h1>
+<p class="comment">Jika x dan y adalah vektor data, plot2d(x,y) menghubungkan titik-titik data. Tambahkan
+&gt;points untuk titik saja atau &gt;addpoints untuk garis dan titik. polyfit(x,y,1) menghitung
+garis regresi y = p0 + p1x dan polyval(p,x) mengevaluasinya.
+</p>
+<pre class="prompt">&gt;xdata=[1,1.5,2.5,3,4]; ydata=[3,3.1,2.8,2.9,2.7];
+&gt;plot2d(xdata,ydata,a=0.5,b=4.5,c=2.5,d=3.5,style=".");
+&gt;plot2d(xdata,ydata,&gt;points,&gt;add,style="o");
+&gt;p=polyfit(xdata,ydata,1); plot2d("polyval(p,x)",&gt;add,color=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-050.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;x=-10:0.1:10; y=exp(-x^2)*x; plot2d(x,y):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-051.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 16. Data, garis regresi, dan kurva dari vektor. Garis regresi merah meminimalkan
+jumlah kuadrat selisih terhadap kelima titik data dan menunjukkan kecenderungan sedikit
+menurun. Panel kanan adalah x e^(-x²), fungsi ganjil yang bernilai maksimum di x = 1/v2.
+</p>
+<h1 class="comment"><a name="Tambahan_B:_Grafik_Statistik">Tambahan B: Grafik Statistik</a></h1>
+<p class="comment">EMT menyediakan diagram batang (&gt;bar), histogram (&gt;histogram, &gt;distribution), columnsplot(),
+dan jalan acak dari cumsum() pada data berdistribusi normal. Data acak berbeda pada setiap
+eksekusi, sehingga bentuk gambar dapat sedikit berbeda dari gambar di bawah.
+</p>
+<pre class="prompt">&gt;k=0:10; plot2d(k,bin(10,k),&gt;bar):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-052.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d(normal(1,1000),&gt;distribution); plot2d("qnormal(x)",color=red,thickness=2,&gt;add):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-053.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+&gt;values=[10,12,12,18,22,28,30,26,22,18,12,8]; columnsplot(values,lab=months,color=red,style="-"); title("Temperature"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-054.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d(cumsum(randnormal(1,1000))):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-055.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 17. Diagram batang, histogram, columnsplot, dan jalan acak. Koefisien binomial
+C(10,k) simetris terhadap k = 5. Histogram data normal mendekati kurva lonceng baku. Diagram
+batang suhu menunjukkan puncak pada bulan Juli, dan jalan acak adalah jumlah kumulatif
+bilangan acak normal.
+</p>
+<h1 class="comment"><a name="Tambahan_C:_Plot_Logaritmik">Tambahan C: Plot Logaritmik</a></h1>
+<p class="comment">Skala logaritmik diatur dengan logplot: logplot=1 (sumbu y logaritmik), logplot=2 (sumbu x
+dan y logaritmik), logplot=3 (sumbu x logaritmik). Skala ini berguna untuk fungsi yang
+tumbuh sangat cepat, misalnya eksponensial.
+</p>
+<pre class="prompt">&gt;plot2d("exp(x+sin(x))",0,100,logplot=1):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-056.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("exp(x+sin(x))",10,100,logplot=2):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-057.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;plot2d("log(x*(2+sin(x/100)))",10,1000,logplot=3):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-058.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 18. Tiga jenis skala logaritmik. Pada skala y logaritmik, e^(x + sin x) tampak hampir
+berupa garis lurus bergelombang kecil, karena ln y = x + sin x. Ini menunjukkan bahwa
+pertumbuhannya eksponensial dengan gangguan osilasi kecil.
+</p>
+<h1 class="comment"><a name="Contoh_Soal_dan_Penyelesaian_dengan_plot2d">Contoh Soal dan Penyelesaian dengan plot2d</a></h1>
+<p class="comment">Berikut contoh soal dari materi aljabar, kalkulus, dan trigonometri yang diselesaikan dengan
+EMT. Tiap soal ditulis dalam LaTeX pada komentar notebook.
+</p>
+<pre class="prompt">&gt;// Soal 1: gambarlah y = x^2 - 2x - 3 dan tentukan akar serta puncaknya
+&gt;plot2d("x^2-2*x-3",-3,5); plot2d([-1,3],[0,0],&gt;points,&gt;add,color=red);
+&gt;plot2d(1,-4,&gt;points,&gt;add,color=green); label("puncak (1,-4)",1,-4,pos="lr"):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-059.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;// Soal 2: titik potong y=x^2 dan y=x+2
+&gt;plot2d("x^2",-2,4); plot2d("x+2",&gt;add,color=red); &amp;solve(x^2=x+2,x)
+</pre>
+<pre class="output">
+                           [x = 2, x = - 1]
+
+</pre>
+<pre class="prompt">&gt;plot2d([-1,2],[1,4],&gt;points,&gt;add):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-060.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 19. Soal 1 dan Soal 2. Soal 1: x² - 2x - 3 = (x - 3)(x + 1), sehingga akarnya -1 dan
+3, dan puncak (1, -4) diperoleh dari x = -b/2a = 1. Soal 2: x² = x + 2 menjadi x² - x - 2 =
+0, yaitu (x - 2)(x + 1) = 0 sehingga x = -1 atau x = 2 dengan titik potong (-1, 1) dan (2,
+4).
+</p>
+<pre class="prompt">&gt;// Soal 3: lingkaran (x-1)^2+(y+2)^2=9 (pusat (1,-2), jari-jari 3)
+&gt;t=linspace(0,2pi,500); plot2d(1+3*cos(t),-2+3*sin(t),&gt;square):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-061.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;// Soal 4: kardioid r=1+cos(t)
+&gt;t=linspace(0,2pi,500); r=1+cos(t); plot2d(r*cos(t),r*sin(t),&gt;square,color=red):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-062.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<pre class="prompt">&gt;// Soal 5: daerah x+y&lt;=4, x&gt;=0, 0&lt;=y&lt;=3
+&gt;function g(x,y) := max([x+y-4,-x,y-3,-y]); plot2d("g",r=4,cx=2,cy=2,level=[-100;0],color=lightblue,n=200):
+&gt;// Soal 6: perbandingan sin x, 2 sin x, sin 2x
+&gt;plot2d(["sin(x)","2*sin(x)","sin(2*x)"],-pi,pi,color=[blue,red,green],style=["-","--","-."]):
+</pre>
+<p class="image">
+<img class="euler" src="images/3_25030630114_Plot2D_EMT-063.png" width="440" height="352" alt="3_25030630114_Plot2D_EMT" />
+</p>
+<p class="comment">Gambar 20. Soal 3 sampai Soal 6. Soal 3: lingkaran berpusat di (1, -2) berjari-jari 3. Soal
+4: kardioid dalam koordinat kutub dengan titik runcing di titik asal. Soal 5: daerah
+berbentuk segi empat dengan titik sudut (0,0), (4,0), (1,3), (0,3). Soal 6: 2 sin x memiliki
+amplitudo dua kali, sedangkan sin 2x memiliki periode setengahnya (p).
+</p>
+</body>
+</html>

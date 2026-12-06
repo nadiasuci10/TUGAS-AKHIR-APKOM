@@ -1,0 +1,1379 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+<title>EMT untuk Perhitungan Aljabar</title>
+<style type="text/css">
+body { width : 700px; font-family: arial, sans-serif; font-size: 10pt; margin: 20px; margin-left: auto; margin-right: auto; }
+pre { font-family : "Courier New", monospace; background: #EEE; padding: 10px; margin-left: 15%; }
+pre.output { color: #000; background:none; margin-left: 5%; }
+pre.udf { color : #006; margin-left: 0; }
+pre.prompt { color : #700; margin-left: 0; }
+pre.comment { color : #040; background: none; margin-left: 7%; }
+p.comment { color : #040; margin-left: 5%; margin-right: 5%; }
+p.indentedcomment { color : #040; margin-left: 10%; }
+h1.title { font-family : arial, sans-serif; text-align : right; font-size : 24pt; padding-bottom: 5pt; }
+h1.comment, h1.comment a { font-family : arial, sans-serif; text-align : right; font-size : 16pt; color : #000; }
+h1.comment, h2.comment a { font-family : arial, sans-serif; text-align : right; font-size : 12pt; color : #000; }
+h1.title, h1.comment, h2.comment { border-bottom: 2px solid #e9b06e; }
+ul.comment { font-family : arial, sans-serif; font-size : 10pt; color : #040; margin-left: 10%; margin-right: 10%; padding-left:0; }
+img.euler { }
+p.image { text-align:center; margin-left:50px; }
+a:link { color:#448; font-weight:bolder; text-decoration:none; }
+a:visited { color:#446; font-weight:bolder; text-decoration:none; }
+</style>
+</head>
+
+<body>
+<h1 class="title">EMT untuk Perhitungan Aljabar</h1>
+<p class="comment">Pada notebook ini Anda belajar menggunakan EMT untuk melakukan berbagai
+perhitungan terkait materi atau topik dalam Aljabar. Notebook ini adalah
+terjemahan dan pengembangan dari EMT4aljabar.en, ditambah uraian materi,
+grafik, bilangan kompleks, dan contoh penyelesaian soal dari file
+AlgebraExcercises.pdf (Latihan R.2, R.3, dan R.4).
+</p>
+<p class="comment">Catatan: baris keluaran (hasil) tidak disertakan pada perintah; tekan ENTER
+pada setiap baris perintah agar EMT menghitung dan menampilkan hasilnya.
+</p>
+<h2 class="comment">Contoh pertama</h2>
+<p class="comment">Menyederhanakan bentuk aljabar:
+</p>
+<pre class="prompt">&gt;&amp;6*x^(-3)*y^5*-7*x^2*y^(-9)
+</pre>
+<pre class="output">
+                                   42
+                                - ----
+                                     4
+                                  x y
+
+</pre>
+<p class="comment">Hasilnya $-\frac{42}{x\,y^4}$. Pangkat dijumlahkan: $x^{-3+2}=x^{-1}$ dan
+$y^{5-9}=y^{-4}$, sedangkan koefisiennya $6\times(-7)=-42$.
+</p>
+<p class="comment">Menjabarkan:
+</p>
+<pre class="prompt">&gt;&amp;showev('expand((6*x^(-3)+y^5)*(-7*x^2-y^(-9))))
+</pre>
+<pre class="output">
+                 1       2    5   6           2  5   1      6     42
+       expand((- -- - 7 x ) (y  + --)) = - 7 x  y  - -- - ----- - --
+                  9                3                  4    3  9   x
+                 y                x                  y    x  y
+
+</pre>
+<h2 class="comment">Baris Perintah (The Command Line)</h2>
+<p class="comment">Satu baris perintah Euler terdiri dari satu atau beberapa perintah yang
+diakhiri titik koma ";" atau koma ",". Titik koma mencegah hasil dicetak.
+Koma setelah perintah terakhir boleh dihilangkan.
+</p>
+<p class="comment">Baris perintah berikut hanya mencetak hasil ekspresi, bukan hasil
+pemberian nilai (assignment).
+</p>
+<pre class="prompt">&gt;r:=2; h:=4; pi*r^2*h/3
+</pre>
+<pre class="output">16.7551608191
+</pre>
+<p class="comment">Perintah dipisahkan dengan spasi. Baris berikut mencetak dua hasil.
+Tanda % menyatakan hasil perhitungan terakhir sebelumnya.
+</p>
+<pre class="prompt">&gt;pi*2*r*h, %+2*pi*r*h
+</pre>
+<pre class="output">50.2654824574
+100.530964915
+</pre>
+<p class="comment">Baris perintah dijalankan sesuai urutan penekanan ENTER, sehingga nilai
+baru diperoleh setiap kali baris kedua dijalankan.
+</p>
+<pre class="prompt">&gt;x := 1;
+&gt;x := cos(x) // nilai cosinus (x dalam radian)
+</pre>
+<pre class="output">0.540302305868
+</pre>
+<pre class="prompt">&gt;x := cos(x)
+</pre>
+<pre class="output">0.857553215846
+</pre>
+<p class="comment">Jika dua baris dihubungkan dengan "...", keduanya dijalankan bersamaan.
+</p>
+<pre class="prompt">&gt;x := 1.5; ...
+ x := (x+2/x)/2, x := (x+2/x)/2, x := (x+2/x)/2,
+</pre>
+<pre class="output">1.41666666667
+1.41421568627
+1.41421356237
+</pre>
+<p class="comment">Perulangan pada satu baris (menghitung hampiran akar 2):
+</p>
+<pre class="prompt">&gt;x=1; for i=1 to 5; x := (x+2/x)/2, end;
+</pre>
+<pre class="output">1.5
+1.41666666667
+1.41421568627
+1.41421356237
+1.41421356237
+</pre>
+<p class="comment">Struktur kondisional:
+</p>
+<pre class="prompt">&gt;if E^pi&gt;pi^E; then "Sudah kuduga!", endif;
+</pre>
+<pre class="output">Sudah kuduga!
+</pre>
+<pre class="prompt">&gt;sqrt(sin(10°)/cos(20°))
+</pre>
+<pre class="output">0.429875017772
+</pre>
+<pre class="prompt">&gt;exp(log(2.5))
+</pre>
+<pre class="output">2.5
+</pre>
+<h2 class="comment">Sintaks Dasar</h2>
+<p class="comment">EMT mengenal fungsi matematika yang umum. Fungsi trigonometri bekerja dalam
+radian atau derajat (tambahkan simbol derajat dengan tombol F7, atau
+gunakan rad(x)). Akar kuadrat adalah sqrt(x), atau x^(1/2). Konstanta
+Euler e ditulis E. Pemberian nilai memakai "=" atau ":=".
+</p>
+<pre class="prompt">&gt;E^2*(1/(3+4*log(0.6))+1/7)
+</pre>
+<pre class="output">8.77908249441
+</pre>
+<pre class="prompt">&gt;((1/7 + 1/8 + 2) / (1/3 + 1/2))^2 * pi
+</pre>
+<pre class="output">23.2671801626
+</pre>
+<pre class="prompt">&gt;1/3+1/7, fraction %
+</pre>
+<pre class="output">0.47619047619
+10/21
+</pre>
+<pre class="prompt">&gt;(cos(pi/4)+1)^3*(sin(pi/4)+1)^2
+</pre>
+<pre class="output">14.4978445072
+</pre>
+<p class="comment">Perhatikan urutan pangkat: 2^3^4 sama dengan 2^(3^4), bukan (2^3)^4.
+</p>
+<pre class="prompt">&gt;2^3^4, (2^3)^4, 2^(3^4)
+</pre>
+<pre class="output">2.41785163923e+24
+4096
+2.41785163923e+24
+</pre>
+<pre class="prompt">&gt;ln(E^2), arctan(tan(0.5))
+</pre>
+<pre class="output">2
+0.5
+</pre>
+<pre class="prompt">&gt;sin(30°)
+</pre>
+<pre class="output">0.5
+</pre>
+<pre class="prompt">&gt;longest 1/3
+</pre>
+<pre class="output">     0.3333333333333333 
+</pre>
+<h2 class="comment">Format Keluaran</h2>
+<pre class="prompt">&gt;defformat; pi
+</pre>
+<pre class="output">3.14159265359
+</pre>
+<pre class="prompt">&gt;longest pi
+</pre>
+<pre class="output">      3.141592653589793 
+</pre>
+<pre class="prompt">&gt;format(12,5); 1/3, pi, sin(1)
+</pre>
+<pre class="output">    0.33333 
+    3.14159 
+    0.84147 
+</pre>
+<pre class="prompt">&gt;format(12); 1/3
+</pre>
+<pre class="output">     0.333333333333 
+</pre>
+<pre class="prompt">&gt;fraction 1+1/2+1/3+1/4
+</pre>
+<pre class="output">25/12
+</pre>
+<p class="comment">Karena bilangan disimpan secara biner, 0.1 tidak tepat representasinya:
+</p>
+<pre class="prompt">&gt;longest 0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1-1
+</pre>
+<pre class="output"> -1.110223024625157e-16 
+</pre>
+<pre class="prompt">&gt;defformat;
+</pre>
+<h1 class="comment"><a name="Uraian_Materi:_Bentuk_Aljabar">Uraian Materi: Bentuk Aljabar</a></h1>
+<p class="comment">Bentuk aljabar adalah ekspresi yang memuat variabel, konstanta, dan operasi
+hitung. Operasi dasarnya: menjabarkan (expand), menyederhanakan (ratsimp),
+dan memfaktorkan (factor). Sifat pangkat bulat yang dipakai:
+</p>
+<p class="comment">Identitas hasil kali istimewa:
+</p>
+<pre class="prompt">&gt;&amp;expand((a+b)^2), $&amp;factor(a^2-b^2), $&amp;factor(a^3+b^3), $&amp;factor(a^3-b^3)
+</pre>
+<pre class="output">
+                            2            2
+                           b  + 2 a b + a
+
+</pre>
+<pre class="prompt">&gt;&amp;expand((x+1)^5)
+</pre>
+<pre class="output">
+                  5      4       3       2
+                 x  + 5 x  + 10 x  + 10 x  + 5 x + 1
+
+</pre>
+<pre class="prompt">&gt;&amp;factor(x^4-1)
+</pre>
+<pre class="output">
+                                         2
+                       (x - 1) (x + 1) (x  + 1)
+
+</pre>
+<p class="comment">Penyederhanaan pecahan aljabar:
+</p>
+<pre class="prompt">&gt;&amp;ratsimp((x^2-1)/(x^2+2*x+1))
+</pre>
+<pre class="output">
+                                x - 1
+                                -----
+                                x + 1
+
+</pre>
+<h1 class="comment"><a name="Ekspresi">Ekspresi</a></h1>
+<p class="comment">String atau nama dapat menyimpan ekspresi matematika yang dievaluasi EMT
+dengan tanda kurung. Variabel global dapat dipakai saat evaluasi.
+</p>
+<pre class="prompt">&gt;r:=2; fx:="pi*r^2"; longest fx()
+</pre>
+<pre class="output">      12.56637061435917 
+</pre>
+<p class="comment">Parameter diberi nilai ke x, y, z secara berurutan; parameter tambahan
+diberikan dengan assigned parameter.
+</p>
+<pre class="prompt">&gt;fx:="a*sin(x)^2"; fx(5,a=-1)
+</pre>
+<pre class="output">-0.919535764538
+</pre>
+<pre class="prompt">&gt;fx &amp;= x^3-a*x; ...
+ a=1.2; fx(0.5)
+</pre>
+<pre class="output">-0.475
+</pre>
+<pre class="prompt">&gt;fx(0.5,a=1.1)
+</pre>
+<pre class="output">-0.425
+</pre>
+<p class="comment">Bentuk khusus "@(variabel) ..." mengizinkan variabel apa pun:
+</p>
+<pre class="prompt">&gt;"@(a,b) a^2+b^2", %(4,5)
+</pre>
+<pre class="output">@(a,b) a^2+b^2
+41
+</pre>
+<h1 class="comment"><a name="Matematika_Simbolik">Matematika Simbolik</a></h1>
+<p class="comment">EMT melakukan matematika simbolik dengan bantuan Maxima. Ekspresi yang
+diawali "&amp;" adalah ekspresi simbolik. Maxima memiliki aritmetika "tak
+hingga" yang dapat menangani bilangan sangat besar.
+</p>
+<pre class="prompt">&gt;&amp;44!
+</pre>
+<pre class="output">
+       2658271574788448768043625811014615890319638528000000000
+
+</pre>
+<pre class="prompt">&gt;&amp; 44!/(34!*10!) // nilai C(44,10)
+</pre>
+<pre class="output">
+                              2481256778
+
+</pre>
+<pre class="prompt">&gt;&amp;binomial(44,10) // memakai fungsi binomial()
+</pre>
+<pre class="output">
+                              2481256778
+
+</pre>
+<pre class="prompt">&gt;&amp;binomial(x,3) // C(x,3)
+</pre>
+<pre class="output">
+                          (x - 2) (x - 1) x
+                          -----------------
+                                  6
+
+</pre>
+<pre class="prompt">&gt;&amp;binomial(x,3) with x=10 // substitusi x=10
+</pre>
+<pre class="output">
+                                 120
+
+</pre>
+<pre class="prompt">&gt;(3+x)/(x^2+1)
+</pre>
+<pre class="output">1.47140452079
+</pre>
+<pre class="prompt">&gt;&amp;expand((1+x)^4), $&amp;factor(diff(%,x)) // diff: turunan, factor: faktor
+</pre>
+<pre class="output">
+                       4      3      2
+                      x  + 4 x  + 6 x  + 4 x + 1
+
+</pre>
+<pre class="prompt">&gt;fx &amp;= (x+1)/(x^4+1); &amp;fx
+</pre>
+<pre class="output">
+                                x + 1
+                                ------
+                                 4
+                                x  + 1
+
+</pre>
+<pre class="prompt">&gt;&amp;factor(diff(fx,x))
+</pre>
+<pre class="output">
+                               4      3
+                          - 3 x  - 4 x  + 1
+                          -----------------
+                                4     2
+                              (x  + 1)
+
+</pre>
+<pre class="prompt">&gt;&amp;factor(20!)
+</pre>
+<pre class="output">
+                         2432902008176640000
+
+</pre>
+<pre class="prompt">&gt;fx &amp;= x^3*exp(x); fx
+</pre>
+<pre class="output">
+                                 3  x
+                                x  E
+
+</pre>
+<pre class="prompt">&gt;&amp;(fx with x=5), %, &amp;float(%)
+</pre>
+<pre class="output">
+                                     5
+                                125 E
+
+
+                          18551.64488782208
+
+</pre>
+<pre class="prompt">&gt;&amp;factor(diff(fx,x,2))
+</pre>
+<pre class="output">
+                             2             x
+                         x (x  + 6 x + 6) E
+
+</pre>
+<pre class="prompt">&gt;tex(fx)
+</pre>
+<pre class="output">x^3\,e^{x}
+</pre>
+<pre class="prompt">&gt;&amp;fx with x=1/2
+</pre>
+<pre class="output">
+                               sqrt(E)
+                               -------
+                                  8
+
+</pre>
+<pre class="prompt">&gt;&amp;fx with x=1+t
+</pre>
+<pre class="output">
+                                  3  t + 1
+                           (t + 1)  E
+
+</pre>
+<h2 class="comment">Menyelesaikan Persamaan</h2>
+<p class="comment">Perintah solve di Maxima menyelesaikan persamaan secara simbolik dan
+hasilnya berupa daftar penyelesaian.
+</p>
+<pre class="prompt">&gt;&amp;solve(x^2+x=4,x)
+</pre>
+<pre class="output">
+                     - sqrt(17) - 1      sqrt(17) - 1
+                [x = --------------, x = ------------]
+                           2                  2
+
+</pre>
+<p class="comment">solve numerik di Euler memerlukan nilai awal dan (opsional) nilai target:
+</p>
+<pre class="prompt">&gt;solve("x^2+x",1,y=4)
+</pre>
+<pre class="output">1.56155281281
+</pre>
+<pre class="prompt">&gt;sol &amp;= solve(x^2+2*x=4,x); $&amp;sol, sol(), $&amp;float(sol)
+</pre>
+<pre class="output">[-3.23607,  1.23607]
+</pre>
+<p class="comment">Sistem persamaan memakai vektor persamaan:
+</p>
+<pre class="prompt">&gt;sol &amp;= solve([x+y=3,x^2+y^2=5],[x,y]); $&amp;sol, $&amp;x*y with sol[1]
+</pre>
+<p class="comment">Rumus kuadrat, bentuk umum:
+</p>
+<pre class="prompt">&gt;&amp;solve(a*x^2+b*x+c=0,x)
+</pre>
+<pre class="output">
+                     2                         2
+             - sqrt(b  - 4 a c) - b      sqrt(b  - 4 a c) - b
+        [x = ----------------------, x = --------------------]
+                      2 a                        2 a
+
+</pre>
+<pre class="prompt">&gt;&amp;solve([a*x+b*y=c,d*x+e*y=f],[x,y])
+</pre>
+<pre class="output">
+                         b f - c e      c d - a f
+                   [[x = ---------, y = ---------]]
+                         b d - a e      b d - a e
+
+</pre>
+<p class="comment">Persamaan polinomial yang bernilai 2:
+</p>
+<pre class="prompt">&gt;px &amp;= 4*x^8+x^7-x^4-x; &amp;px
+</pre>
+<pre class="output">
+                             8    7    4
+                          4 x  + x  - x  - x
+
+</pre>
+<pre class="prompt">&gt;solve(px,1,y=2), px(%)
+</pre>
+<pre class="output">0.966715594851
+2
+</pre>
+<p class="comment">Tanda hasil dengan "|" (ev dengan flag), contoh penyederhanaan pecahan:
+</p>
+<pre class="prompt">&gt;&amp; diff((x^3-1)/(x+1),x) | ratsimp
+</pre>
+<pre class="output">
+                              3      2
+                           2 x  + 3 x  + 1
+                           ---------------
+                             2
+                            x  + 2 x + 1
+
+</pre>
+<pre class="prompt">&gt;&amp;factor(%)
+</pre>
+<pre class="output">
+                              3      2
+                           2 x  + 3 x  + 1
+                           ---------------
+                                     2
+                              (x + 1)
+
+</pre>
+<h1 class="comment"><a name="Fungsi">Fungsi</a></h1>
+<p class="comment">Di EMT, fungsi adalah program yang didefinisikan dengan perintah
+"function". Ringkasnya:
+- "&amp;=" mendefinisikan fungsi simbolik,
+- ":=" mendefinisikan fungsi numerik,
+- "&amp;&amp;=" mendefinisikan fungsi simbolik murni.
+</p>
+<pre class="prompt">&gt;function f(x) := x*sqrt(x^2+1)
+&gt;f(2)
+</pre>
+<pre class="output">4.472135955
+</pre>
+<pre class="prompt">&gt;f(0:0.1:1)
+</pre>
+<pre class="output">[0,  0.100499,  0.203961,  0.313209,  0.430813,  0.559017,  0.699714,
+0.854459,  1.0245,  1.21083,  1.41421]
+</pre>
+<pre class="prompt">&gt;solve("f",1,y=1)
+</pre>
+<pre class="output">0.786151377757
+</pre>
+<p class="comment">Parameter default:
+</p>
+<pre class="prompt">&gt;function f(x,a=1) := a*x^2
+&gt;f(4), f(4,5), f(4,a=1)
+</pre>
+<pre class="output">16
+80
+16
+</pre>
+<pre class="prompt">&gt;function g(x) &amp;= x^3-x*exp(-x); &amp;g(x)
+</pre>
+<pre class="output">
+                              3      - x
+                             x  - x E
+
+</pre>
+<pre class="prompt">&gt;&amp;diff(g(x),x), % with x=4/3
+</pre>
+<pre class="output">
+                            - x    - x      2
+                         x E    - E    + 3 x
+
+Commands must be separated by semicolon or comma!
+Found: with x=4/3 (character 119)
+You can disable this in the Options menu.
+Error in:
+&amp;diff(g(x),x), % with x=4/3 ...
+                 ^
+</pre>
+<pre class="prompt">&gt;function G(x) &amp;= factor(integrate(g(x),x)); &amp;G(c) // integrate: integral
+</pre>
+<pre class="output">
+                         - c   4  c
+                        E    (c  E  + 4 c + 4)
+                        ----------------------
+                                  4
+
+</pre>
+<p class="comment">Fungsi simbolik untuk operasi polinomial:
+</p>
+<pre class="prompt">&gt;function P(x,n) &amp;= (2*x-1)^n; &amp;P(x,n)
+</pre>
+<pre class="output">
+                                       n
+                              (2 x - 1)
+
+</pre>
+<pre class="prompt">&gt;function Q(x,n) &amp;= (x+2)^n; &amp;Q(x,n)
+</pre>
+<pre class="output">
+                                      n
+                               (x + 2)
+
+</pre>
+<pre class="prompt">&gt;&amp;P(x,4)+ Q(x,3), &amp;expand(%)
+</pre>
+<pre class="output">
+                                 4          3
+                        (2 x - 1)  + (x + 2)
+
+
+                       4       3       2
+                   16 x  - 31 x  + 30 x  + 4 x + 9
+
+</pre>
+<pre class="prompt">&gt;&amp;P(x,4)-Q(x,3), &amp;expand(%), &amp;factor(%)
+</pre>
+<pre class="output">
+                                 4          3
+                        (2 x - 1)  - (x + 2)
+
+
+                       4       3       2
+                   16 x  - 33 x  + 18 x  - 20 x - 7
+
+
+                       4       3       2
+                   16 x  - 33 x  + 18 x  - 20 x - 7
+
+</pre>
+<pre class="prompt">&gt;&amp;P(x,4)*Q(x,3), &amp;expand(%), &amp;factor(%)
+</pre>
+<pre class="output">
+                                3          4
+                         (x + 2)  (2 x - 1)
+
+
+            7       6       5        4       3        2
+        16 x  + 64 x  + 24 x  - 120 x  - 15 x  + 102 x  - 52 x + 8
+
+
+                                3          4
+                         (x + 2)  (2 x - 1)
+
+</pre>
+<pre class="prompt">&gt;&amp;P(x,4)/Q(x,1), &amp;expand(%), &amp;factor(%)
+</pre>
+<pre class="output">
+                                       4
+                              (2 x - 1)
+                              ----------
+                                x + 2
+
+
+                    4       3       2
+                16 x    32 x    24 x     8 x      1
+                ----- - ----- + ----- - ----- + -----
+                x + 2   x + 2   x + 2   x + 2   x + 2
+
+
+                                       4
+                              (2 x - 1)
+                              ----------
+                                x + 2
+
+</pre>
+<p class="comment">Fungsi dengan kata kunci "map" agar dapat dipakai pada vektor:
+</p>
+<pre class="prompt">&gt;function map f(x) := integrate("x^x",1,x)
+&gt;f(0:0.5:2)
+</pre>
+<pre class="output">[-0.783431,  -0.410816,  0,  0.676863,  2.05045]
+</pre>
+<pre class="prompt">&gt;function mylog (x,base=10) := ln(x)/ln(base);
+&gt;mylog(100), mylog(2^6.7,2), mylog(E^2,base=E)
+</pre>
+<pre class="output">2
+6.7
+2
+</pre>
+<pre class="prompt">&gt;function lapl(expr,x,y) &amp;&amp;= diff(expr,x,2)+diff(expr,y,2) // turunan parsial kedua
+</pre>
+<pre class="output">
+                 diff(expr, y, 2) + diff(expr, x, 2)
+
+</pre>
+<pre class="prompt">&gt;function f(x,y) &amp;= factor(lapl((x+y^2)^5,x,y)); &amp;f(x,y)
+</pre>
+<pre class="output">
+                          2     3     2
+                     10 (y  + x)  (9 y  + x + 2)
+
+</pre>
+<h2 class="comment">Grafik Fungsi (Uraian dan Penjelasan)</h2>
+<p class="comment">Fungsi polinom dapat digambar dengan plot2d. Grafik fungsi kuadrat
+f(x)=x^2-2x-3 berupa parabola membuka ke atas. Titik potong sumbu x adalah
+akar-akar persamaan (x-3)(x+1)=0, yaitu x=-1 dan x=3, titik puncaknya (1,-4).
+</p>
+<pre class="prompt">&gt;plot2d("x^2-2*x-3",-3,5); ...
+ plot2d("0",-3,5,&gt;add,color=gray):
+</pre>
+<p class="comment">Grafik fungsi kubik f(x)=x^3-x memotong sumbu x di -1, 0, dan 1, dan
+simetris terhadap titik asal (fungsi ganjil).
+</p>
+<pre class="prompt">&gt;plot2d("x^3-x",-2,2):
+</pre>
+<p class="comment">Perbandingan beberapa fungsi pangkat dalam satu bidang:
+</p>
+<pre class="prompt">&gt;plot2d("x^2",-2,2); plot2d("x^3",-2,2,&gt;add,color=red); plot2d("x^4",-2,2,&gt;add,color=blue):
+</pre>
+<p class="comment">Grafik fungsi rasional f(x)=(x+3)/(x^2+1): dekat nol di kedua ujung.
+</p>
+<pre class="prompt">&gt;plot2d("(x+3)/(x^2+1)",-6,6):
+</pre>
+<h1 class="comment"><a name="Menyelesaikan_Pertidaksamaan">Menyelesaikan Pertidaksamaan</a></h1>
+<p class="comment">EMT tidak dapat menyelesaikan pertidaksamaan sendiri, melainkan dengan
+bantuan Maxima (secara eksak/simbolik) memakai fourier_elim(), yang harus
+dimuat dengan "load(fourier_elim)" terlebih dahulu.
+</p>
+<pre class="prompt">&gt;&amp;load(fourier_elim)
+</pre>
+<pre class="output">
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/f\
+ourier_elim/fourier_elim.lisp
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x^2 - 1&gt;0],[x]) // x^2-1 &gt; 0
+</pre>
+<pre class="output">
+                         [1 &lt; x] or [x &lt; - 1]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x^2 - 1&lt;0],[x]) // x^2-1 &lt; 0
+</pre>
+<pre class="output">
+                           [- 1 &lt; x, x &lt; 1]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x^2 - 1 # 0],[x]) // x^2-1 &lt;&gt; 0
+</pre>
+<pre class="output">
+               [- 1 &lt; x, x &lt; 1] or [1 &lt; x] or [x &lt; - 1]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x # 6],[x])
+</pre>
+<pre class="output">
+                          [x &lt; 6] or [6 &lt; x]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x &lt; 1, x &gt; 1],[x]) // tidak memiliki penyelesaian
+</pre>
+<pre class="output">
+                               emptyset
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([minf &lt; x, x &lt; inf],[x]) // solusinya R
+</pre>
+<pre class="output">
+                             universalset
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([x^3 - 1 &gt; 0],[x])
+</pre>
+<pre class="output">
+                  2                            2
+         [1 &lt; x, x  + x + 1 &gt; 0] or [x &lt; 1, - x  - x - 1 &gt; 0]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([cos(x) &lt; 1/2],[x]) // gagal: fungsi trigonometri tidak didukung
+</pre>
+<pre class="output">
+                          [1 - 2 cos(x) &gt; 0]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([y-x &lt; 5, x - y &lt; 7, 10 &lt; y],[x,y]) // sistem pertidaksamaan
+</pre>
+<pre class="output">
+                    [y - 5 &lt; x, x &lt; y + 7, 10 &lt; y]
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim((x + y &lt; 5) and (x - y &gt;8),[x,y])
+</pre>
+<pre class="output">
+                                                3
+                   [y + 8 &lt; x, x &lt; 5 - y, y &lt; - -]
+                                                2
+
+</pre>
+<pre class="prompt">&gt;&amp;fourier_elim([(x+6)/(x-9) &lt;= 6],[x])
+</pre>
+<pre class="output">
+                   [x = 12] or [12 &lt; x] or [x &lt; 9]
+
+</pre>
+<h1 class="comment"><a name="Bilangan_Kompleks">Bilangan Kompleks</a></h1>
+<p class="comment">Bilangan kompleks $z=a+bi$ dengan $i^2=-1$. EMT menulis satuan imajiner
+sebagai I. Fungsi re, im, conj, abs, dan arg memberi bagian real, imajiner,
+sekawan, modulus, dan argumen.
+</p>
+<pre class="prompt">&gt;z=3+4*I; re(z), im(z), conj(z), abs(z), arg(z)
+</pre>
+<pre class="output">3
+4
+3-4i
+5
+0.927295218002
+</pre>
+<pre class="prompt">&gt;(3+4*I)*(1-2*I), (3+4*I)/(1-2*I)
+</pre>
+<pre class="output">11-2i
+-1+2i
+</pre>
+<pre class="prompt">&gt;&amp;expand((3+4*I)*(1-2*I))
+</pre>
+<pre class="output">
+                               11 - 2 I
+
+</pre>
+<pre class="prompt">&gt;&amp;rectform((3+4*I)/(1-2*I))
+</pre>
+<pre class="output">
+                               2 I - 1
+
+</pre>
+<pre class="prompt">&gt;sqrt(-4), (1+I)^8
+</pre>
+<pre class="output">Floating point error!
+Error in sqrt
+Error in:
+sqrt(-4), (1+I)^8 ...
+        ^
+</pre>
+<p class="comment">Akar kompleks persamaan kuadrat x^2+2x+5=0:
+</p>
+<pre class="prompt">&gt;&amp;solve(x^2+2*x+5=0,x)
+</pre>
+<pre class="output">
+                     [x = - 2 I - 1, x = 2 I - 1]
+
+</pre>
+<pre class="prompt">&gt;&amp;realpart((x+I*y)^4), &amp;imagpart((x+I*y)^4)
+</pre>
+<pre class="output">
+                           4      2  2    4
+                          y  - 6 x  y  + x
+
+
+                              3          3
+                           4 x  y - 4 x y
+
+</pre>
+<h1 class="comment"><a name="Bahasa_Matriks">Bahasa Matriks</a></h1>
+<p class="comment">Vektor dan matriks ditulis dengan kurung siku; elemen dipisah koma dan
+baris dipisah titik koma. Hasilkali matriks memakai titik ".".
+</p>
+<pre class="prompt">&gt;A=[1,2;3,4]
+</pre>
+<pre class="output">            1             2 
+            3             4 
+</pre>
+<pre class="prompt">&gt;b=[3;4]
+</pre>
+<pre class="output">            3 
+            4 
+</pre>
+<pre class="prompt">&gt;b' // transpos
+</pre>
+<pre class="output">[3,  4]
+</pre>
+<pre class="prompt">&gt;inv(A) // invers A
+</pre>
+<pre class="output">           -2             1 
+          1.5          -0.5 
+</pre>
+<pre class="prompt">&gt;A.b // perkalian matriks
+</pre>
+<pre class="output">           11 
+           25 
+</pre>
+<pre class="prompt">&gt;A.inv(A)
+</pre>
+<pre class="output">            1             0 
+            0             1 
+</pre>
+<pre class="prompt">&gt;A.A, A^2 // A^2 memangkatkan tiap elemen; power(A,2) memangkatkan matriks
+</pre>
+<pre class="output">            7            10 
+           15            22 
+            1             4 
+            9            16 
+</pre>
+<pre class="prompt">&gt;power(A,3)
+</pre>
+<pre class="output">           37            54 
+           81           118 
+</pre>
+<pre class="prompt">&gt;A/A, A*A // operasi elemen demi elemen
+</pre>
+<pre class="output">            1             1 
+            1             1 
+            1             4 
+            9            16 
+</pre>
+<pre class="prompt">&gt;A\b // solusi Ax=b
+</pre>
+<pre class="output">           -2 
+          2.5 
+</pre>
+<pre class="prompt">&gt;(1:5)*(1:5)' // tabel perkalian (bukan hasilkali matriks)
+</pre>
+<pre class="output">            1             2             3             4             5 
+            2             4             6             8            10 
+            3             6             9            12            15 
+            4             8            12            16            20 
+            5            10            15            20            25 
+</pre>
+<pre class="prompt">&gt;(1:5).(1:5)' // hasilkali dalam
+</pre>
+<pre class="output">55
+</pre>
+<pre class="prompt">&gt;(1:10)&lt;6, sum((1:10)&lt;6)
+</pre>
+<pre class="output">[1,  1,  1,  1,  1,  0,  0,  0,  0,  0]
+5
+</pre>
+<pre class="prompt">&gt;t=(1:10)^2; nonzeros(t&gt;50), t[nonzeros(t&gt;50)]
+</pre>
+<pre class="output">[8,  9,  10]
+[64,  81,  100]
+</pre>
+<pre class="prompt">&gt;t=1:1000; length(nonzeros(isprime(t^2+1)))
+</pre>
+<pre class="output">112
+</pre>
+<p class="comment">Membangun matriks:
+</p>
+<pre class="prompt">&gt;v=1:3; v_v
+</pre>
+<pre class="output">            1             2             3 
+            1             2             3 
+</pre>
+<pre class="prompt">&gt;redim(1:9,3,3)
+</pre>
+<pre class="output">            1             2             3 
+            4             5             6 
+            7             8             9 
+</pre>
+<pre class="prompt">&gt;id(5)
+</pre>
+<pre class="output">            1             0             0             0             0 
+            0             1             0             0             0 
+            0             0             1             0             0 
+            0             0             0             1             0 
+            0             0             0             0             1 
+</pre>
+<pre class="prompt">&gt;setdiag(id(5),-1,1:4)
+</pre>
+<pre class="output">            1             0             0             0             0 
+            1             1             0             0             0 
+            0             2             1             0             0 
+            0             0             3             1             0 
+            0             0             0             4             1 
+</pre>
+<pre class="prompt">&gt;A=redim(1:9,3,3); getdiag(A,0)
+</pre>
+<pre class="output">[1,  5,  9]
+</pre>
+<pre class="prompt">&gt;fraction A/getdiag(A,0)'
+</pre>
+<pre class="output">        1         2         3 
+      4/5         1       6/5 
+      7/9       8/9         1 
+</pre>
+<pre class="prompt">&gt;det(A)
+</pre>
+<pre class="output">0
+</pre>
+<p class="comment">Matriks simbolik:
+</p>
+<pre class="prompt">&gt;A &amp;= [a,1,1;1,a,1;1,1,a]; A
+</pre>
+<pre class="output">
+                             [ a  1  1 ]
+                             [         ]
+                             [ 1  a  1 ]
+                             [         ]
+                             [ 1  1  a ]
+
+</pre>
+<pre class="prompt">&gt;&amp;det(A), &amp;factor(%)
+</pre>
+<pre class="output">
+                             2
+                         a (a  - 1) - 2 a + 2
+
+
+                                  2
+                           (a - 1)  (a + 2)
+
+</pre>
+<pre class="prompt">&gt;&amp;invert(A) with a=0
+</pre>
+<pre class="output">
+                          [   1   1    1  ]
+                          [ - -   -    -  ]
+                          [   2   2    2  ]
+                          [               ]
+                          [  1     1   1  ]
+                          [  -   - -   -  ]
+                          [  2     2   2  ]
+                          [               ]
+                          [  1    1     1 ]
+                          [  -    -   - - ]
+                          [  2    2     2 ]
+
+</pre>
+<pre class="prompt">&gt;A &amp;= [1,a;b,2]; A
+</pre>
+<pre class="output">
+                               [ 1  a ]
+                               [      ]
+                               [ b  2 ]
+
+</pre>
+<pre class="prompt">&gt;&amp;det(A-x*ident(2)), &amp;solve(%,x)
+</pre>
+<pre class="output">
+                        (1 - x) (2 - x) - a b
+
+
+               3 - sqrt(4 a b + 1)      sqrt(4 a b + 1) + 3
+          [x = -------------------, x = -------------------]
+                        2                        2
+
+</pre>
+<pre class="prompt">&gt;&amp;eigenvalues([a,1;1,a])
+</pre>
+<pre class="output">
+                       [[a - 1, a + 1], [1, 1]]
+
+</pre>
+<pre class="prompt">&gt;&amp;eigenvectors([a,1;1,a])
+</pre>
+<pre class="output">
+          [[[a - 1, a + 1], [1, 1]], [[[1, - 1]], [[1, 1]]]]
+
+</pre>
+<pre class="prompt">&gt;A=[1,2,3;4,5,6;7,8,9]; real(eigenvalues(A))
+</pre>
+<pre class="output">[16.1168,  -1.11684,  0]
+</pre>
+<pre class="prompt">&gt;&amp;eigenvalues(@A)
+</pre>
+<pre class="output">
+            15 - 3 sqrt(33)  3 sqrt(33) + 15
+          [[---------------, ---------------, 0], [1, 1, 1]]
+                   2                2
+
+</pre>
+<h1 class="comment"><a name="Penerapan:_Bunga_Majemuk_(Masalah_Sehari-hari)">Penerapan: Bunga Majemuk (Masalah Sehari-hari)</a></h1>
+<p class="comment">Modal awal K=5000 dengan bunga 3% per tahun. Faktor pertumbuhan q=1+3%.
+</p>
+<pre class="prompt">&gt;K=5000; q=1+3%, K*q
+</pre>
+<pre class="output">1.03
+5150
+</pre>
+<pre class="prompt">&gt;K*q^10
+</pre>
+<pre class="output">6719.58189672
+</pre>
+<pre class="prompt">&gt;format(12,2); "Dari " + K + " Anda mendapat " + round(K*q^10,2)
+</pre>
+<pre class="output">Dari 5000 Anda mendapat 6719.58
+</pre>
+<pre class="prompt">&gt;K*q^(0:10) // nilai tahun ke-0 sampai ke-10 dengan bahasa matriks
+</pre>
+<pre class="output">Real 1 x 11 matrix
+
+    5000.00     5150.00     5304.50     5463.64     ...
+</pre>
+<pre class="prompt">&gt;function oneyear (K) := round(K*q,2)
+&gt;VKr=iterate("oneyear",5000,10); VKr'
+</pre>
+<pre class="output">    5000.00 
+    5150.00 
+    5304.50 
+    5463.64 
+    5627.55 
+    5796.38 
+    5970.27 
+    6149.38 
+    6333.86 
+    6523.88 
+    6719.60 
+</pre>
+<pre class="prompt">&gt;function onepay (K) := K*q+R
+&gt;R=-200; VKR=iterate("onepay",5000,50); min(nonzeros(VKR&lt;0))
+</pre>
+<pre class="output">      48.00 
+</pre>
+<pre class="prompt">&gt;{x,n}=iterate("onepay",5000,till="x&lt;0"); x, n,
+</pre>
+<pre class="output">     -19.83 
+      47.00 
+</pre>
+<pre class="prompt">&gt;function f(K,R,P,n) := iterate("x*(1+P/100)+R",K,n;P,R)[-1]
+&gt;solve("f(5000,-200,x,50)",3) // suku bunga agar habis dalam 50 tahun
+</pre>
+<pre class="output">       3.15 
+</pre>
+<pre class="prompt">&gt;solve("f(5000,x,3,20)",-200) // penarikan per tahun agar habis dalam 20 tahun
+</pre>
+<pre class="output">    -336.08 
+</pre>
+<p class="comment">Rumus tertutup melalui deret geometri:
+</p>
+<pre class="prompt">&gt;function fs(K,R,P,n) &amp;= (1+P/100)^n*K + ((1+P/100)^n-1)/(P/100)*R; &amp;fs(K,R,P,n)
+</pre>
+<pre class="output">
+                       P      n
+                100 ((--- + 1)  - 1) R
+                      100                    P      n
+                ---------------------- + K (--- + 1)
+                          P                 100
+
+</pre>
+<pre class="prompt">&gt;equ &amp;= fs(K,R,P,n)=Kn; &amp;equ
+</pre>
+<pre class="output">
+                     P      n
+              100 ((--- + 1)  - 1) R
+                    100                    P      n
+              ---------------------- + K (--- + 1)  = Kn
+                        P                 100
+
+</pre>
+<pre class="prompt">&gt;equ &amp;= (equ with P=100*i); equ
+</pre>
+<pre class="output">
+                          n
+                  ((i + 1)  - 1) R          n
+                  ---------------- + (i + 1)  K = Kn
+                         i
+
+</pre>
+<pre class="prompt">&gt;&amp;solve(equ,R)
+</pre>
+<pre class="output">
+                                           n
+                           i Kn - i (i + 1)  K
+                      [R = -------------------]
+                                     n
+                              (i + 1)  - 1
+
+</pre>
+<pre class="prompt">&gt;fn &amp;= solve(equ,n) | ratsimp; &amp;fn
+</pre>
+<pre class="output">
+                                  R + i Kn
+                              log(--------)
+                                  R + i K
+                         [n = -------------]
+                               log(i + 1)
+
+</pre>
+<h1 class="comment"><a name="LATIHAN_R.2:_Eksponen_Bulat,_Notasi_Ilmiah,_Urutan_Operasi">LATIHAN R.2: Eksponen Bulat, Notasi Ilmiah, Urutan Operasi</a></h1>
+<p class="comment">Soal 25: Sederhanakan dan tulis tanpa eksponen negatif.
+</p>
+<pre class="prompt">&gt;&amp;(6*x^(-3)*y^5)*(-7*x^2*y^(-9))
+</pre>
+<pre class="output">
+                                   42
+                                - ----
+                                     4
+                                  x y
+
+</pre>
+<p class="comment">Hasil: $-\frac{42}{x y^4}$ (sama dengan contoh pertama).
+</p>
+<p class="comment">Soal 3: Tulis ekspresi yang ekuivalen tanpa eksponen negatif.
+</p>
+<pre class="prompt">&gt;&amp;x^(-5)/y^(-4)
+</pre>
+<pre class="output">
+                                   4
+                                  y
+                                  --
+                                   5
+                                  x
+
+</pre>
+<p class="comment">Hasil: $\frac{y^4}{x^5}$.
+</p>
+<p class="comment">Soal 51 dan 53: Ubah ke notasi ilmiah.
+</p>
+<pre class="prompt">&gt;longest 16500000/10^7, 0.000000437*10^7
+</pre>
+<pre class="output">                   1.65 
+       4.37 
+</pre>
+<p class="comment">Soal 71: Hitung dan tulis dalam notasi ilmiah.
+</p>
+<pre class="prompt">&gt;4.2e7*3.2e-2
+</pre>
+<pre class="output"> 1344000.00 
+</pre>
+<p class="comment">Hasil 1 344 000 = $1{,}344\times10^{6}$.
+Soal 72: latex: (8{,}3\times10^{-15})(7{,}7\times10^{4})
+</p>
+<pre class="prompt">&gt;8.3e-15*7.7e4
+</pre>
+<pre class="output">       0.00 
+</pre>
+<p class="comment">Hasil $6{,}391\times10^{-10}$.
+Soal 75: latex: \dfrac{6{,}4\times10^{-7}}{8{,}0\times10^{6}}
+</p>
+<pre class="prompt">&gt;6.4e-7/8.0e6
+</pre>
+<pre class="output">       0.00 
+</pre>
+<p class="comment">Hasil $8\times10^{-14}$.
+Soal 77: latex: \dfrac{1{,}8\times10^{-3}}{7{,}2\times10^{-9}}
+</p>
+<pre class="prompt">&gt;1.8e-3/7.2e-9
+</pre>
+<pre class="output">  250000.00 
+</pre>
+<p class="comment">Hasil $2{,}5\times10^{5}$.
+Soal 87: latex: 5\cdot3+8\cdot3^2+4(6-2)
+</p>
+<pre class="prompt">&gt;5*3+8*3^2+4*(6-2)
+</pre>
+<pre class="output">     103.00 
+</pre>
+<p class="comment">Hasil 103 (pangkat lebih dahulu, kemudian kali, kemudian jumlah).
+Soal 89: latex: 16\div4\cdot4\div2\cdot256
+</p>
+<pre class="prompt">&gt;16/4*4/2*256
+</pre>
+<pre class="output">    2048.00 
+</pre>
+<p class="comment">Hasil 2048 (operasi kali/bagi dikerjakan dari kiri ke kanan).
+Soal 93: Rp./$ 3225 pada bunga 3,1% majemuk semesteran selama 4 tahun.
+</p>
+<pre class="prompt">&gt;format(12,2); 3225*(1+0.031/2)^(2*4)
+</pre>
+<pre class="output">    3647.28 
+</pre>
+<p class="comment">Hasil 3647,28.
+Soal 94: $7550, 2,8%, semesteran, 5 tahun.
+</p>
+<pre class="prompt">&gt;7550*(1+0.028/2)^(2*5)
+</pre>
+<pre class="output">    8676.14 
+</pre>
+<p class="comment">Hasil 8676,14.
+Soal 95: $4100, 2,3%, triwulanan, 6 tahun.
+</p>
+<pre class="prompt">&gt;4100*(1+0.023/4)^(4*6)
+</pre>
+<pre class="output">    4704.84 
+</pre>
+<p class="comment">Hasil 4704,84.
+</p>
+<pre class="prompt">&gt;defformat;
+</pre>
+<h1 class="comment"><a name="LATIHAN_R.3:_Penjumlahan,_Pengurangan,_dan_Perkalian_Polinomial">LATIHAN R.3: Penjumlahan, Pengurangan, dan Perkalian Polinomial</a></h1>
+<p class="comment">Contoh 8a: latex: (4x+1)^2
+</p>
+<pre class="prompt">&gt;&amp;expand((4*x+1)^2)
+</pre>
+<pre class="output">
+                               2
+                           16 x  + 8 x + 1
+
+</pre>
+<p class="comment">Hasil $16x^2+8x+1$.
+Contoh 8b: latex: (3y^2-2)^2
+</p>
+<pre class="prompt">&gt;&amp;expand((3*y^2-2)^2)
+</pre>
+<pre class="output">
+                              4       2
+                           9 y  - 12 y  + 4
+
+</pre>
+<p class="comment">Hasil $9y^4-12y^2+4$.
+Contoh 8c: latex: (x^2+3y)(x^2-3y)
+</p>
+<pre class="prompt">&gt;&amp;expand((x^2+3*y)*(x^2-3*y))
+</pre>
+<pre class="output">
+                               4      2
+                              x  - 9 y
+
+</pre>
+<p class="comment">Hasil $x^4-9y^2$ (selisih dua kuadrat).
+Soal 17: latex: (a-b)(2a^3-ab+3b^2)
+</p>
+<pre class="prompt">&gt;&amp;expand((a-b)*(2*a^3-a*b+3*b^2))
+</pre>
+<pre class="output">
+                     3        2      3      2        4
+                - 3 b  + 4 a b  - 2 a  b - a  b + 2 a
+
+</pre>
+<p class="comment">Hasil $2a^4-2a^3b-a^2b+4ab^2-3b^3$.
+Soal 18: latex: (n+1)(n^2-6n-4)
+</p>
+<pre class="prompt">&gt;&amp;expand((n+1)*(n^2-6*n-4))
+</pre>
+<pre class="output">
+                          3      2
+                         n  - 5 n  - 10 n - 4
+
+</pre>
+<p class="comment">Hasil $n^3-5n^2-10n-4$.
+Soal 19: latex: (y-3)(y+5)
+</p>
+<pre class="prompt">&gt;&amp;expand((y-3)*(y+5))
+</pre>
+<pre class="output">
+                             2
+                            y  + 2 y - 15
+
+</pre>
+<p class="comment">Hasil $y^2+2y-15$.
+Soal 21: latex: (x+6)(x+3)
+</p>
+<pre class="prompt">&gt;&amp;expand((x+6)*(x+3))
+</pre>
+<pre class="output">
+                             2
+                            x  + 9 x + 18
+
+</pre>
+<p class="comment">Hasil $x^2+9x+18$.
+</p>
+<h1 class="comment"><a name="LATIHAN_R.4:_Pemfaktoran">LATIHAN R.4: Pemfaktoran</a></h1>
+<p class="comment">Soal 9: Faktorkan dengan pengelompokan. latex: 3x^3-x^2+18x-6
+</p>
+<pre class="prompt">&gt;&amp;factor(3*x^3-x^2+18*x-6)
+</pre>
+<pre class="output">
+                                      2
+                          (3 x - 1) (x  + 6)
+
+</pre>
+<p class="comment">Hasil $(3x-1)(x^2+6)$.
+Soal 13: latex: 24x^3-36x^2+72x-108
+</p>
+<pre class="prompt">&gt;&amp;factor(24*x^3-36*x^2+72*x-108)
+</pre>
+<pre class="output">
+                                       2
+                        12 (2 x - 3) (x  + 3)
+
+</pre>
+<p class="comment">Hasil $12(2x-3)(x^2+3)$: faktor persekutuan 12, lalu pengelompokan.
+Soal 14: latex: 5a^3-10a^2+25a-50
+</p>
+<pre class="prompt">&gt;&amp;factor(5*a^3-10*a^2+25*a-50)
+</pre>
+<pre class="output">
+                                      2
+                          5 (a - 2) (a  + 5)
+
+</pre>
+<p class="comment">Hasil $5(a-2)(a^2+5)$.
+Soal 15: latex: x^3-x^2-5x+5
+</p>
+<pre class="prompt">&gt;&amp;factor(x^3-x^2-5*x+5)
+</pre>
+<pre class="output">
+                                     2
+                           (x - 1) (x  - 5)
+
+</pre>
+<p class="comment">Hasil $(x-1)(x^2-5)$.
+Soal 16: latex: t^3+6t^2-2t-12
+</p>
+<pre class="prompt">&gt;&amp;factor(t^3+6*t^2-2*t-12)
+</pre>
+<pre class="output">
+                                     2
+                           (t + 6) (t  - 2)
+
+</pre>
+<p class="comment">Hasil $(t+6)(t^2-2)$.
+Soal 19: latex: w^2-7w+10
+</p>
+<pre class="prompt">&gt;&amp;factor(w^2-7*w+10)
+</pre>
+<pre class="output">
+                           (w - 5) (w - 2)
+
+</pre>
+<p class="comment">Hasil $(w-5)(w-2)$.
+Soal 20: latex: p^2+6p+8
+</p>
+<pre class="prompt">&gt;&amp;factor(p^2+6*p+8)
+</pre>
+<pre class="output">
+                           (p + 2) (p + 4)
+
+</pre>
+<p class="comment">Hasil $(p+2)(p+4)$.
+Soal 22: latex: x^2-8x+12
+</p>
+<pre class="prompt">&gt;&amp;factor(x^2-8*x+12)
+</pre>
+<pre class="output">
+                           (x - 6) (x - 2)
+
+</pre>
+<p class="comment">Hasil $(x-6)(x-2)$.
+Contoh selisih pangkat tiga (Contoh pada teks): latex: 16y^3-250
+</p>
+<pre class="prompt">&gt;&amp;factor(16*y^3-250)
+</pre>
+<pre class="output">
+                                    2
+                    2 (2 y - 5) (4 y  + 10 y + 25)
+
+</pre>
+<p class="comment">Hasil $2(2y-5)(4y^2+10y+25)$.
+Catatan: x^2-x+7 tidak dapat difaktorkan atas bilangan bulat (prima).
+</p>
+<pre class="prompt">&gt;&amp;factor(x^2-x+7)
+</pre>
+<pre class="output">
+                               2
+                              x  - x + 7
+
+</pre>
+</body>
+</html>

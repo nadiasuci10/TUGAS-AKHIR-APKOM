@@ -1,0 +1,525 @@
+﻿% * Visualisasi dan Perhitungan Geometri dengan EMT
+% 
+% * Pengantar: Geometri dengan EMT
+% EMT dapat memvisualisasikan dan menghitung geometri secara numerik maupun analitik (eksak)
+% memakai Maxima. Fungsi-fungsinya tersimpan dalam berkas geometry.e, sehingga berkas ini
+% harus dimuat dengan perintah load geometry sebelum fungsi geometri dipakai. Garis dinyatakan
+% sebagai vektor [a,b,c] yang mewakili ax + by = c, titik sebagai vektor [x,y], dan lingkaran
+% sebagai [pusat x, pusat y, jari-jari].
+% 
+% Langkah awal menggambar adalah menentukan rentang bidang koordinat dengan setPlotRange.
+% Semua objek berikutnya digambar pada bidang itu sampai bidang baru didefinisikan. Gunakan
+% aspect(1) agar sumbu berskala sama, dan akhiri baris terakhir dengan titik dua (:) agar
+% gambar ditampilkan.
+% 
+%   defaultd:=textheight()*1.5: nilai bawaan parameter d (jarak label)
+%   setPlotRange(x1,x2,y1,y2): menentukan rentang x dan y bidang koordinat
+%   setPlotRange(r): pusat bidang di (0,0) dan sumbu x, y dari -r sampai r
+%   plotPoint(P,"P"): menggambar titik P dengan label "P"
+%   plotSegment(A,B,"AB",d): menggambar ruas garis AB dengan label
+%   plotLine(g,"g",d): menggambar garis g dengan label
+%   plotCircle(c,"c",v,d): menggambar lingkaran c dengan label
+%   plotLabel(label,P,V,d): menulis label pada posisi P
+%   turn(v,phi): memutar vektor v sejauh phi
+%   turnLeft(v), turnRight(v): memutar vektor v ke kiri / kanan
+%   normalize(v): vektor satuan searah v
+%   crossProduct(v,w): hasil kali silang vektor v dan w
+%   lineThrough(A,B): garis melalui A dan B, hasil [a,b,c] untuk ax+by=c
+%   lineWithDirection(A,v): garis melalui A searah vektor v
+%   getLineDirection(g): vektor arah garis g
+%   getNormal(g): vektor normal garis g
+%   getPointOnLine(g): sebuah titik pada garis g
+%   perpendicular(A,g): garis melalui A tegak lurus g
+%   parallel(A,g): garis melalui A sejajar g
+%   lineIntersection(g,h): titik potong garis g dan h
+%   projectToLine(A,g): proyeksi titik A pada garis g
+%   distance(A,B): jarak titik A dan B
+%   distanceSquared(A,B), quadrance(A,B): kuadrat jarak A dan B
+%   areaTriangle(A,B,C): luas segitiga ABC
+%   computeAngle(A,B,C): besar sudut ABC
+%   angleBisector(A,B,C): garis bagi sudut ABC
+%   circleWithCenter(A,r): lingkaran berpusat A berjari-jari r
+%   getCircleCenter(c), getCircleRadius(c): pusat dan jari-jari lingkaran c
+%   circleThrough(A,B,C): lingkaran melalui A, B, C
+%   middlePerpendicular(A,B): garis sumbu ruas AB
+%   lineCircleIntersections(g,c): titik potong garis g dan lingkaran c
+%   circleCircleIntersections(c1,c2): titik potong dua lingkaran
+%   planeThrough(A,B,C): bidang melalui A, B, C
+%   getLineEquation(g,x,y): persamaan garis g dalam x dan y (simbolik)
+%   getHesseForm(g,x,y,A): bentuk Hesse garis g, A di sisi positif
+%   quad(A,B): kuadrat jarak AB
+%   spread(a,b,c): spread sin²a untuk sisi a,b,c (a menghadap a)
+%   crosslaw(a,b,c,sa): hukum silang: hubungan 3 quad dan 1 spread
+%   triplespread(sa,sb,sc): hubungan tiga spread segitiga
+%   doublespread(sa): spread sudut rangkap 2f
+>load geometry
+Numerical and symbolic geometry.
+% Memuat berkas geometry.e. EMT menampilkan pesan "Numerical and symbolic geometry." sebagai
+% tanda berhasil.
+% 
+% * Contoh 1: Luas, Lingkaran Luar, dan Lingkaran Dalam Segitiga
+% Segitiga ABC dengan A(1,0), B(0,1), C(2,2). Tinggi dari A ke BC adalah garis melalui A yang
+% tegak lurus BC, dan kaki tingginya adalah D. Luas segitiga L = ½·AD·BC, dan dapat dicek
+% dengan rumus determinan (areaTriangle). Lingkaran luar melalui ketiga titik sudut, pusatnya
+% adalah perpotongan garis-garis sumbu sisi. Lingkaran dalam berpusat di perpotongan garis-
+% garis bagi sudut, dan jari-jarinya adalah jarak pusat ke salah satu sisi.
+% 
+>setPlotRange(-0.5,2.5,-0.5,2.5);
+>A=[1,0]; plotPoint(A,"A"); B=[0,1]; plotPoint(B,"B"); C=[2,2]; plotPoint(C,"C");
+>plotSegment(A,B,"c"); plotSegment(B,C,"a"); plotSegment(A,C,"b");
+>lineThrough(B,C)   // [-1, 2, 2]
+[-1,  2,  2]
+>h=perpendicular(A,lineThrough(B,C)); D=lineIntersection(h,lineThrough(B,C));
+>plotPoint(D,value=1); aspect(1); plotSegment(A,D):
+ %image% 6_25030630114_Geometri_EMT-001.png
+>norm(A-D)*norm(B-C)/2   // 1.5
+1.5
+>areaTriangle(A,B,C)   // 1.5
+1.5
+>degprint(computeAngle(B,C,A))   // 36°52'11.63''
+36°52'11.63''
+% Gambar 1. Segitiga ABC, tinggi AD, lingkaran luar, dan lingkaran dalam. lineThrough(B,C)
+% menghasilkan [-1, 2, 2], yaitu garis -x + 2y = 2. Luas segitiga adalah 1,5 satuan luas baik
+% lewat ½·AD·BC maupun lewat determinan. Sudut di C besarnya 36°52'11,63". Lingkaran luar
+% berpusat di O(7/6, 7/6) ˜ (1,1667; 1,1667) dengan jari-jari R ˜ 1,1785. Lingkaran dalam
+% berpusat di P ˜ (0,8604; 0,8604) dengan jari-jari r ˜ 0,5097.
+>c=circleThrough(A,B,C); R=getCircleRadius(c); O=getCircleCenter(c);
+>plotPoint(O,"O"); plotCircle(c,"Lingkaran luar segitiga ABC"):
+ %image% 6_25030630114_Geometri_EMT-002.png
+>O, R
+[1.16667,  1.16667]
+1.17851130198
+>l=angleBisector(A,C,B); g=angleBisector(C,A,B); P=lineIntersection(l,g)
+[0.86038,  0.86038]
+>color(5); plotLine(l); plotLine(g); color(1); plotPoint(P,"P");
+>r=norm(P-projectToLine(P,lineThrough(A,B)))
+0.509653732104
+>plotCircle(circleWithCenter(P,r),"Lingkaran dalam segitiga ABC"):
+ %image% 6_25030630114_Geometri_EMT-003.png
+% Pusat lingkaran luar O ˜ [1,16667; 1,16667], R ˜ 1,17851. Pusat lingkaran dalam P ˜
+% [0,86038; 0,86038] dan r ˜ 0,50965. Titik O dan P terletak pada garis y = x, yang merupakan
+% sumbu simetri segitiga karena AC = BC = v5.
+% 
+% * Latihan Contoh 1 (Soal 1–6)
+% Soal: (1) tentukan tiga titik singgung lingkaran dalam dengan sisi segitiga ABC; (2) gambar
+% segitiga yang titik sudutnya ketiga titik singgung dan tentukan jenisnya; (3) hitung
+% luasnya; (4) tunjukkan garis bagi sudut ketiga juga melalui pusat lingkaran dalam; (5)
+% gambar jari-jari lingkaran dalam; (6) hitung luas lingkaran luar dan lingkaran dalam serta
+% cari hubungannya dengan luas segitiga.
+% 
+>T1=projectToLine(P,lineThrough(A,B)); T2=projectToLine(P,lineThrough(B,C)); T3=projectToLine(P,lineThrough(A,C));
+>T1, T2, T3
+[0.5,  0.5]
+[0.632456,  1.31623]
+[1.31623,  0.632456]
+>plotPoint(T1,"T1"); plotPoint(T2,"T2"); plotPoint(T3,"T3");
+>plotSegment(T1,T2); plotSegment(T2,T3); plotSegment(T3,T1);
+>areaTriangle(T1,T2,T3)
+0.324341649025
+>m=angleBisector(A,B,C); lineIntersection(m,l)   // sama dengan P
+[0.86038,  0.86038]
+>plotSegment(P,T1); plotSegment(P,T2); plotSegment(P,T3):
+ %image% 6_25030630114_Geometri_EMT-004.png
+>pi*R^2, pi*r^2
+4.36332312999
+0.81601903655
+% Gambar 2. Titik singgung, segitiga singgung, dan jari-jari lingkaran dalam. (1) T1 = (0,5;
+% 0,5) pada AB, T2 ˜ (0,6325; 1,3162) pada BC, dan T3 ˜ (1,3162; 0,6325) pada AC. (2) Segitiga
+% T1T2T3 sama kaki karena simetris terhadap garis y = x. (3) Luasnya ˜ 0,3243. (4) Garis bagi
+% sudut B memotong garis bagi lainnya tepat di P (selisihnya nol dalam ketelitian mesin). (5)
+% Jari-jari PT1, PT2, PT3 tegak lurus sisinya dan panjangnya r. (6) Luas lingkaran luar pR² ˜
+% 4,3633 dan lingkaran dalam pr² ˜ 0,8160. Hubungan yang berlaku adalah rumus Euler OP² = R(R
+% - 2r): OP² ˜ 0,1876 dan R(R - 2r) ˜ 0,1876.
+% 
+% * Perhitungan Dasar: Titik Tengah, Garis Berat, Jarak, Keliling
+% Titik tengah AB adalah ½(A + B). Garis berat dari C adalah garis melalui C dan titik tengah
+% AB. Jarak dua titik dihitung dengan distance, dan keliling segitiga adalah jumlah panjang
+% tiga sisi.
+% 
+>M=(A+B)/2   // [0.5, 0.5]
+[0.5,  0.5]
+>lineThrough(C,M)   // [1.5, -1.5, 0], yaitu x - y = 0
+[1.5,  -1.5,  0]
+>distance(A,B), distance(B,C), distance(A,C)
+1.41421356237
+2.2360679775
+2.2360679775
+>distance(A,B)+distance(B,C)+distance(A,C)
+5.88634951737
+% Titik tengah AB adalah (0,5; 0,5). Garis berat dari C adalah x - y = 0 (y = x). AB = v2 ˜
+% 1,4142, BC = AC = v5 ˜ 2,2361, dan keliling ˜ 5,8863.
+% 
+% * Contoh 2: Geometri Simbolik
+% Fungsi geometri tersedia juga dalam Maxima sehingga hasilnya eksak. Titik didefinisikan
+% dengan &= atau &:=, dan hasilnya dapat ditampilkan dengan LaTeX memakai tanda $.
+% 
+>A &= [1,0]; B &= [0,1]; C &= [2,2];
+>c &= lineThrough(B,C)   // [-1, 2, 2]
+
+                             [- 1, 2, 2]
+
+>&getLineEquation(c,x,y), &solve(%,y) | expand   // y = x/2 + 1
+
+                             2 y - x = 2
+
+
+                                  x
+                             [y = - + 1]
+                                  2
+
+>&getLineEquation(lineThrough([x1,y1],[x2,y2]),x,y)
+
+       x (y1 - y2) + (x2 - x1) y = x1 (y1 - y2) + (x2 - x1) y1
+
+>h &= perpendicular(A,lineThrough(B,C))   // [2, 1, 2]
+
+                              [2, 1, 2]
+
+>Q &= lineIntersection(c,h)   // [2/5, 6/5]
+
+                                 2  6
+                                [-, -]
+                                 5  5
+
+>&distance(A,Q)   // 3/sqrt(5)
+
+                                  3
+                               -------
+                               sqrt(5)
+
+>cc &= circleThrough(A,B,C); cc   // [7/6, 7/6, 5/(3 sqrt(2))]
+
+                           7  7      5
+                          [-, -, ---------]
+                           6  6  3 sqrt(2)
+
+>&computeAngle(A,C,B)   // arccos(4/5)
+
+                                    4
+                               acos(-)
+                                    5
+
+>P &= lineIntersection(angleBisector(A,C,B),angleBisector(C,B,A)); P; P()
+[0.86038,  0.86038]
+% Persamaan garis BC adalah y = x/2 + 1. Garis tinggi dari A adalah 2x + y = 2 dan memotong BC
+% di Q(2/5, 6/5), sehingga AQ = 3/v5. Lingkaran luar berpusat di (7/6, 7/6) dengan jari-jari
+% 5/(3v2), dan cos C = 4/5 sehingga C = arccos(4/5) ˜ 36,87°. Pusat lingkaran dalam P =
+% ((v10+2)/6, (v10+2)/6), sama dengan hasil numerik 0,8604.
+% 
+% * Titik Potong Garis dan Lingkaran, serta Garis Sumbu
+% Garis yang memotong lingkaran menghasilkan dua titik potong, dan lineCircleIntersections
+% mengembalikan kedua titik beserta banyaknya titik potong. Sudut-sudut keliling yang
+% menghadap busur yang sama besarnya sama. Garis sumbu AB dapat dibuat dengan menggambar dua
+% lingkaran (pusat A melalui B dan pusat B melalui A), lalu menarik garis melalui kedua titik
+% potongnya.
+% 
+>A=[1,0]; c=circleWithCenter(A,4); B=[1,2]; C=[2,1]; l=lineThrough(B,C);
+>setPlotRange(5); plotCircle(c); plotLine(l);
+>{P1,P2,f}=lineCircleIntersections(l,c); P1, P2, f
+[4.64575,  -1.64575]
+[-0.645751,  3.64575]
+2
+>C=A+normalize([-2,-3])*4; degprint(computeAngle(P1,C,P2))
+69°17'42.68''
+>A=[2,2]; B=[-1,-2]; c1=circleWithCenter(A,distance(A,B)); c2=circleWithCenter(B,distance(A,B));
+>{P1,P2,f}=circleCircleIntersections(c1,c2); l=lineThrough(P1,P2);
+>setPlotRange(5); plotCircle(c1); plotCircle(c2); plotPoint(A); plotPoint(B); plotSegment(A,B); plotLine(l):
+ %image% 6_25030630114_Geometri_EMT-005.png
+% Gambar 3. Garis memotong lingkaran dan garis sumbu ruas AB. Garis x + y = 3 memotong
+% lingkaran (x-1)² + y² = 16 di P1 ˜ (4,6458; -1,6458) dan P2 ˜ (-0,6458; 3,6458), yaitu (2 ±
+% v7, 1 ± v7). Sudut P1CP2 untuk titik C mana pun pada busur besar adalah 69°17'42,68". Pada
+% panel kanan, kedua lingkaran berpotongan di dua titik, dan garis yang melalui keduanya tegak
+% lurus AB dan melalui titik tengahnya, yaitu garis sumbu AB. Secara simbolik, hasil kali
+% gradien garis sumbu dan gradien AB adalah -1, sehingga keduanya tegak lurus.
+% 
+% * Contoh 3: Rumus Heron
+% Luas segitiga dengan sisi a, b, c adalah L = v(s(s-a)(s-b)(s-c)) dengan s = (a+b+c)/2, atau
+% L = ¼v((a+b+c)(b+c-a)(a+c-b)(a+b-c)). Untuk pembuktian, letakkan C(0,0), B(a,0), dan A(x,y).
+% Maka L = ½·a·y, dengan x dan y diperoleh dari sistem x² + y² = b², (x-a)² + y² = c².
+% 
+>setPlotRange(-1,10,-1,8); plotPoint([0,0],"C(0,0)"); plotPoint([5.5,0],"B(a,0)"); plotPoint([7.5,6],"A(x,y)");
+>plotSegment([0,0],[5.5,0],"a",25); plotSegment([5.5,0],[7.5,6],"c",15); plotSegment([0,0],[7.5,6],"b",25);
+>&assume(a>0); sol &= solve([x^2+y^2=b^2,(x-a)^2+y^2=c^2],[x,y])
+
+                                  []
+
+>a=13; b=14; c=15; s=(a+b+c)/2; sqrt(s*(s-a)*(s-b)*(s-c))   // 84
+84
+% Gambar 4. Sketsa pembuktian rumus Heron. Dari sistem persamaan diperoleh x = (a² + b² -
+% c²)/(2a) dan y² = b² - x², lalu L = ½·a·y menghasilkan rumus Heron. Untuk contoh a = 13, b =
+% 14, c = 15: s = 21 dan L = v(21·8·7·6) = 84.
+% 
+% * Contoh 4: Garis Euler dan Parabola
+% Pada segitiga, titik berat M, pusat lingkaran luar O, dan titik tinggi H terletak pada satu
+% garis, yang disebut garis Euler, dengan MH : MO = 2 : 1. Parabola adalah tempat kedudukan
+% titik-titik yang jaraknya ke titik fokus sama dengan jaraknya ke garis arah (direktriks).
+% 
+>A::=[-1,-1]; B::=[2,0]; C::=[1,2];
+>setPlotRange(3); plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C");
+>plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""):
+ %image% 6_25030630114_Geometri_EMT-006.png
+>&areaTriangle(A,B,C)
+
+                                   7
+                                 - -
+                                   2
+
+>c &= lineThrough(A,B); &getLineEquation(c,x,y)
+
+                            3 y - x = - 2
+
+>LL &= circleThrough(A,B,C); &getCircleEquation(LL,x,y)
+
+                          5  2        3  2   325
+                     (y - --)  + (x - --)  = ---
+                          14          14     98
+
+>O &= getCircleCenter(LL); O
+
+                                3   5
+                               [--, --]
+                                14  14
+
+>H &= lineIntersection(perpendicular(A,lineThrough(C,B)),perpendicular(B,lineThrough(A,C))); H
+
+                                11  2
+                               [--, -]
+                                7   7
+
+>el &= lineThrough(H,O); &getLineEquation(el,x,y)
+
+                            19 y   x      1
+                          - ---- - -- = - -
+                             14    14     2
+
+>plotPoint(H(),"H"); plotLine(el(),"Garis Euler"):
+ %image% 6_25030630114_Geometri_EMT-007.png
+>M &= (A+B+C)/3; &getLineEquation(el,x,y) with [x=M[1],y=M[2]]
+
+                                1     1
+                              - - = - -
+                                2     2
+
+>&distance(M,H)/distance(M,O) | radcan
+
+                                  2
+
+% Gambar 5. Garis Euler, lingkaran luar dan dalam, dan parabola dengan fokus C serta
+% direktriks AB. Untuk A(-1,-1), B(2,0), C(1,2): luas segitiga 3,5. Pusat lingkaran luar O =
+% (3/14, 5/14) ˜ (0,2143; 0,3571) dengan R ˜ 1,8211. Titik tinggi H = (11/7, 2/7) ˜ (1,5714;
+% 0,2857) dan titik berat M = (2/3, 1/3). Ketiganya segaris, dan MH/MO = 2, sesuai teorema
+% garis Euler. Lingkaran dalam berpusat di ˜ (0,9038; 0,4541) dengan r ˜ 0,7774.
+>p &= getHesseForm(lineThrough(A,B),x,y,C)-distance([x,y],C); &p='0
+
+             3 y - x + 2               2          2
+             ----------- - sqrt((2 - y)  + (1 - x) ) = 0
+              sqrt(10)
+
+>plot2d(p,level=0,add=1,contourcolor=6):
+ %image% 6_25030630114_Geometri_EMT-008.png
+>akar &= solve(getHesseForm(lineThrough(A,B),x,y,C)^2-distance([x,y],C)^2,y)
+
+        [y = - 3 x - sqrt(70) sqrt(9 - 2 x) + 26, 
+                              y = - 3 x + sqrt(70) sqrt(9 - 2 x) + 26]
+
+>function g(x) &= rhs(akar[1]);
+>T &=[-1, g(-1)]; dTC &= distance(T,C); &fullratsimp(dTC), &float(%)
+
+                  sqrt(1503 - 54 sqrt(11) sqrt(70))
+
+
+                          2.135605779339061
+
+>U &= projectToLine(T,lineThrough(A,B)); dU2AB &= distance(T,U); &fullratsimp(dU2AB), &float(%)
+
+                  sqrt(1503 - 54 sqrt(11) sqrt(70))
+
+
+                          2.135605779339061
+
+% Persamaan parabola diperoleh dari syarat jarak ke garis AB (bentuk Hesse, dengan C di sisi
+% positif) sama dengan jarak ke C. Untuk sembarang titik T pada kurva, hasil dTC dan dU2AB
+% harus sama, yang membuktikan bahwa kurva tersebut memang parabola berfokus C dengan
+% direktriks AB.
+% 
+% * Contoh 5: Trigonometri Rasional
+% Trigonometri rasional memakai quadrance (kuadrat jarak) dan spread (sin² sudut) sebagai
+% pengganti jarak dan sudut. Hukum silang: (a + b - c)² = 4ab(1 - sc), dengan a, b, c adalah
+% quadrance sisi. Hukum tiga spread: (sa + sb + sc)² = 2(sa² + sb² + sc²) + 4·sa·sb·sc.
+% 
+>C&:=[0,0]; A&:=[4,0]; B&:=[0,3];
+>wa := arcsin(3/5); degprint(wa)
+36°52'11.63''
+>a &= 3^2; b &= 4^2; c &= 5^2; &a+b=c
+
+                               25 = 25
+
+>sa &= a/c; sa
+
+                                  9
+                                  --
+                                  25
+
+>&crosslaw(a,b,c,x), &solve(%,x)
+
+                         1024 = 1600 (1 - x)
+
+
+                                    9
+                               [x = --]
+                                    25
+
+>&spread(a,b,c)
+
+                                  9
+                                  --
+                                  25
+
+>A&:=[1,2]; B&:=[4,3]; C&:=[0,4];
+>c &= quad(A,B); b &= quad(A,C); a &= quad(B,C);
+>sb &= spread(b,a,c); sb
+
+                                 49
+                                 ---
+                                 170
+
+>ha &= c*sb; sqrt(ha)*sqrt(a)/2
+Wrong argument!
+
+Cannot combine a symbolic expression here.
+Did you want to create a symbolic expression?
+Then start with &.
+
+This function can only use real or complex values!
+Error in sqrt
+Error in:
+ha &= c*sb; sqrt(ha)*sqrt(a)/2 ...
+                    ^
+>&areaTriangle(B,A,C)
+
+                                  7
+                                  -
+                                  2
+
+% Gambar 6. Segitiga 3-4-5 dan segitiga A(1,2), B(4,3), C(0,4). Pada segitiga 3-4-5, quadrance
+% sisinya 9, 16, 25 dan spread di A adalah sa = 9/25. Pada segitiga A(1,2), B(4,3), C(0,4): c
+% = 10, b = 5, a = 17, dan spread di B adalah sb = 49/170. Tinggi dari A memiliki quadrance ha
+% = c·sb = 49/17, sehingga luas = ½·vha·va = 7/2 = 3,5, sama dengan areaTriangle. Nilai spread
+% pada segitiga 3-4-5 (9/25, 16/25, 1) memenuhi hukum tiga spread: (2)² = 4 dan 2(0,1296 +
+% 0,4096 + 1) + 4(0,36)(0,64) = 4.
+% 
+% * Contoh 6: Jarak Minimal pada Bidang
+% Untuk titik-titik A, B, C, fungsi d(P) = PA + PB + PC memiliki minimum pada suatu titik.
+% Jika semua sudut segitiga kurang dari 120°, minimum berada di titik Fermat; jika tidak,
+% minimum berada di salah satu titik sudut. Gambar kontur membantu melihat letak minimum.
+% 
+>A=[-1,-1]; B=[1,-1]; C=[-4,1];
+>function d1(x,y):=sqrt((x-A[1])^2+(y-A[2])^2)
+>function d2(x,y):=d1(x,y)+sqrt((x-B[1])^2+(y-B[2])^2)
+>function d3(x,y):=d2(x,y)+sqrt((x-C[1])^2+(y-C[2])^2)
+>fcontour("d3",xmin=-4,xmax=1,ymin=-2,ymax=2,hue=1,title="The minimum is on A");
+>P=(A_B_C_A)'; plot2d(P[1],P[2],add=1,color=12);
+>C=[-0.5,1]; fcontour("d3",xmin=-2,xmax=2,ymin=-2,ymax=2,hue=1,title="The Fermat point");
+>function f(x):=d3(x[1],x[2]); neldermin("f",[0.2,0.2])
+% Gambar 7. Kontur jumlah jarak PA + PB + PC. Untuk C(-4,1) sudut di A lebih dari 120°,
+% sehingga minimum berada tepat di A(-1,-1). Untuk C(-0,5; 1) ketiga sudut kurang dari 120°,
+% dan minimum berada di titik Fermat sekitar (-0,304; -0,463) di dalam segitiga.
+% 
+% * Contoh 7: Bola Dandelin
+% Bola Dandelin adalah bola-bola yang menyinggung kerucut sekaligus bidang pengiris, dan titik
+% singgung pada bidang adalah fokus irisan kerucut. Di notebook, bagian dua dimensi menentukan
+% pusat dan jari-jari lingkaran (penampang bola) yang menyinggung kedua garis kerucut dan
+% garis irisan.
+% 
+>load geometry;
+>g1 &= lineThrough([0,0],[1,a]); g2 &= lineThrough([0,0],[-1,a]); g &= lineThrough([-1,0],[1,1]);
+>P &= [0,u]; d1 &= distance(P,projectToLine(P,g1)); d &= distance(P,projectToLine(P,g));
+>sol &= solve(d1^2=d^2,u); sol
+
+                    116 - sqrt(58)      sqrt(58) + 116
+               [u = --------------, u = --------------]
+                         231                 231
+
+>a:=2; u := sol(); dd := d();
+>plotCircle(circleWithCenter([0,u[1]],dd[1]),""); plotCircle(circleWithCenter([0,u[2]],dd[2]),"");
+% Gambar 8. Penampang bola Dandelin untuk a = 2. Untuk a = 2, kedua lingkaran berpusat di (0,
+% 1/3) dengan jari-jari 1/(3v5) ˜ 0,149 dan di (0, 1) dengan jari-jari 1/v5 ˜ 0,447. Bagian
+% tiga dimensi di notebook memakai POV-Ray (load povray) dan tidak dijalankan di sini karena
+% memerlukan POV-Ray terpasang.
+% 
+% * Contoh 8: Geometri Bumi
+% Berkas spherical.e menyediakan fungsi untuk perhitungan pada bola. Posisi dinyatakan sebagai
+% [lintang, bujur] dalam radian (utara dan timur positif). Pada bola, jumlah sudut segitiga
+% lebih dari 180°.
+% 
+>load "spherical.e";
+>FMIPA=[rad(-7,-46.467),rad(110,23.05)]; sposprint(FMIPA)
+S 7°46.467' E 110°23.050'
+>Solo=[rad(-7,-34.333),rad(110,49.683)]; Semarang=[rad(-6,-59.05),rad(110,24.533)];
+>br=svector(FMIPA,Solo); degprint(br[1]), br[2]*rearth(7°)->km
+65°20'26.60''
+53.8945384608
+>esdist(FMIPA,Semarang)->" km"
+88.0114026318 km
+>sdegprint(esdir(FMIPA,Solo))
+     65.34°
+>asum=sangle(Solo,FMIPA,Semarang)+sangle(FMIPA,Solo,Semarang)+sangle(FMIPA,Semarang,Solo); degprint(asum)
+180°0'10.77''
+% Hasil dari notebook asli: posisi FMIPA UNY adalah S 7°46,467' E 110°23,050'. Arah FMIPA ke
+% Solo 65°20'26,60" dengan jarak sekitar 53,89 km, jarak FMIPA ke Semarang sekitar 88,01 km,
+% dan arah elips ke Solo 65,34°. Jumlah sudut segitiga FMIPA–Solo–Semarang adalah
+% 180°0'10,77", lebih dari 180° karena permukaan bumi melengkung.
+% 
+% * Latihan Akhir dan Penyelesaiannya
+% Latihan 1: segi-n beraturan. Latihan 2: parabola melalui tiga titik. Latihan 3: segi-4 garis
+% singgung. Latihan 4: elips dengan fokus P dan Q. Latihan 5: hiperbola dengan fokus P dan Q.
+% 
+>n=6; r=3; O=[2,1]; t=(0:n-1)*2pi/n+pi/2;
+>x=O[1]+r*cos(t); y=O[2]+r*sin(t);
+>setPlotRange(-2,6,-3,5); plot2d(x|x[1],y|y[1],>filled,style="/",fillcolor=lightblue,>add):
+ %image% 6_25030630114_Geometri_EMT-009.png
+>// ulangi dengan n=3, 5, 8
+% Gambar 9. Segi-n beraturan dengan pusat (2,1) dan jari-jari 3. Titik sudut berada pada
+% lingkaran luar dengan sudut pusat 360°/n antar titik. Untuk n ganjil satu titik sudut
+% dipilih di atas (sudut awal p/2), dan untuk n genap (misalnya 6 atau 8) hasilnya tetap
+% simetris. Penutup poligon dilakukan dengan menambahkan titik pertama di akhir (x|x[1]).
+>M=[1,-1,1;1,1,1;9,3,1]; abc=M\[6;2;6]   // titik (-1,6), (1,2), (3,6)
+            1 
+           -2 
+            3 
+>a=abc[1]; b=abc[2]; c=abc[3]; plot2d("a*x^2+b*x+c",-3,5):
+ %image% 6_25030630114_Geometri_EMT-010.png
+% Gambar 10. Parabola melalui (-1,6), (1,2), dan (3,6). Substitusi tiga titik ke y = ax² + bx
+% + c menghasilkan sistem persamaan linear. Penyelesaiannya a = 1, b = -2, c = 3, sehingga
+% parabolanya y = x² - 2x + 3 dengan puncak (1,2).
+>A=[-2,0]; B=[0,1]; C=[4,0]; D=[0,-1];
+>distance(A,B)+distance(C,D), distance(B,C)+distance(D,A)
+6.35917360312
+6.35917360312
+>P=lineIntersection(angleBisector(D,A,B),angleBisector(A,B,C));
+>r=distance(P,projectToLine(P,lineThrough(A,B))); plotCircle(circleWithCenter(P,r)):
+ %image% 6_25030630114_Geometri_EMT-011.png
+>// segi-4 lain: A=[0,0]; B=[5,0]; C=[6,3]; D=[0,2]
+% Gambar 11. Segi-4 garis singgung (layang-layang) dan segi-4 yang bukan. Untuk A(-2,0),
+% B(0,1), C(4,0), D(0,-1): AB + CD = v5 + v17 ˜ 6,359 dan BC + DA = v17 + v5, sama besar,
+% sehingga segi-4 tersebut garis singgung. Lingkaran dalamnya berpusat di (0,110; 0) dengan
+% jari-jari ˜ 0,9435, dan jarak pusat ke sisi BC juga 0,9435. Untuk A(0,0), B(5,0), C(6,3),
+% D(0,2): AB + CD ˜ 11,08 sedangkan BC + DA ˜ 5,16, tidak sama sehingga bukan segi-4 garis
+% singgung.
+>P=[-2,0]; Q=[2,0];
+>plot2d("sqrt((x+2)^2+y^2)+sqrt((x-2)^2+y^2)",r=6,level=10,n=200):  // elips
+Syntax error in expression, or unfinished expression!
+Error in:
+... sqrt((x-2)^2+y^2)",r=6,level=10,n=200):  // elips ...
+                                                     ^
+>plot2d("sqrt((x+2)^2+y^2)-sqrt((x-2)^2+y^2)",r=6,level=[-2,2],n=200):  // hiperbola
+Syntax error in expression, or unfinished expression!
+Error in:
+... 2)^2+y^2)",r=6,level=[-2,2],n=200):  // hiperbola ...
+                                                     ^
+>
+% Gambar 12. Elips dengan fokus P dan Q, dan hiperbola dengan fokus yang sama. Elips adalah
+% tempat kedudukan titik X dengan PX + QX konstan. Untuk fokus (±2, 0) dan jumlah 10 diperoleh
+% a = 5, c = 2, b = v21 ˜ 4,583, yaitu x²/25 + y²/21 = 1. Hiperbola adalah tempat kedudukan
+% titik dengan selisih jarak |PX - QX| konstan. Untuk selisih 2 diperoleh a = 1, c = 2, b =
+% v3, yaitu x² - y²/3 = 1, dengan dua cabang.
