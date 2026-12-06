@@ -14,7 +14,7 @@ Untuk setiap topik tersedia satu notebook EMT, hasil ekspornya dalam beberapa fo
 - File Markdown (`.md`)
 - File PDF
 
-Daftar tugas
+## Daftar tugas
 0. Langkah Pertama dengan EMT
 Mengenal EMT: baris perintah, kalkulator, satuan, format angka, vektor dan matriks, bilangan kompleks, dan matematika simbolik (Maxima). Ditambah 16 soal latihan.
 
