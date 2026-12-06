@@ -1,5 +1,6 @@
 # TUGAS-AKHIR-APKOM
 Nama: NADIA SUCI APRILIYANTI  
+Kelas : Matematika F
 NIM: 25030630114
 
 Repositori ini berisi hasil belajar saya menggunakan Euler Math Toolbox (EMT), yaitu software gratis untuk perhitungan matematika, baik numerik maupun simbolik (dengan bantuan Maxima), beserta penggambaran grafik. Isinya tujuh topik, dari pengenalan dasar EMT sampai statistika.
