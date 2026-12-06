@@ -7,7 +7,7 @@ Repositori ini berisi hasil belajar menggunakan Euler Math Toolbox (EMT) untuk m
 ## Isi repositori
 
 - File notebook EMT (`.en`)
-- Folder `images` (gambar dari EMT)
+- File 'IMAGES' (gambar dari EMT)
 - File HTML hasil ekspor dari EMT
 - File Markdown (`.md`)
 - File PDF
